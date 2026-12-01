@@ -10,8 +10,8 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="apple-touch-icon" href="icon-192.png" />
 <title>Last Mile - H Joel Logistics</title>
-<meta name="app-version" content="hjoel-v11">
-<script src="https://unpkg.com/html5-qrcode"></script>
+<meta name="app-version" content="hjoel-android-v14-back2">
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
 
 :root{
@@ -201,6 +201,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--orange);box-shadow:0 
 /* V11 corporate interface */
 :root{--bg:#edf1f5;--dark:#172534;--line:#dce3eb;--orange:#e96308;--muted:#607086}
 html,body{font-family:system-ui,-apple-system,Arial,sans-serif} .app{max-width:960px;background:#f6f8fa;padding-bottom:12px} .brand{padding:16px 22px;border-bottom:1px solid var(--line)} .brand img{max-width:240px}.sub{font-size:10px;color:#607086}.card{border-color:var(--line);box-shadow:0 5px 20px #17253409}.btn{border-radius:12px}.formHeader{background:white}.hero{min-height:150px;display:flex;align-items:center;padding:24px;color:white;background:linear-gradient(90deg,#142331 10%,#142331ed 35%,#14233125 100%),url('fleet.jpg') right center/auto 100% no-repeat,#142331}.hero small{font-size:10px;letter-spacing:1.5px;color:#ffad72;font-weight:700}.hero h2{font-size:28px;letter-spacing:2px;margin:8px 0}.hero p{font-size:12px;margin:0;color:#e4eaf0}.dashboardSession{display:grid;grid-template-columns:1fr 1fr;margin:16px;padding:15px;background:white;border:1px solid var(--line);border-radius:14px;gap:12px}.dashboardSession div+div{border-left:1px solid var(--line);padding-left:15px}.dashboardSession small,.dashboardSession b{display:block;overflow-wrap:anywhere}.dashboardSession small{color:var(--muted)}.dashboardSession b{font-size:15px}.dashboardBody{padding:0 16px 18px}.dashboardBody h2{font-size:20px;margin:0}.dashboardBody p{margin:4px 0 0}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.module:nth-child(n){background:white;color:var(--dark);border:1px solid var(--line);border-bottom:4px solid var(--accent);border-radius:14px;min-height:150px;padding:14px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;text-align:left;position:relative;box-shadow:0 4px 12px #17253408;cursor:pointer}.module:nth-child(1){--accent:#e96308}.module:nth-child(2){--accent:#2376cf}.module:nth-child(3){--accent:#263b50}.module:nth-child(4){--accent:#16824d}.module:nth-child(5){--accent:#00838f}.module .tileIcon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--accent);color:white}.tileIcon svg{width:25px;height:25px}.module strong{font-size:13px;line-height:1.2}.module small{font-size:11px;font-weight:400;color:var(--muted);line-height:1.4;padding-right:10px}.module i{position:absolute;right:12px;top:17px;color:var(--accent);font-style:normal;font-size:20px}.dashboardFooter{display:flex;justify-content:space-between;align-items:center;background:#172534;color:white;padding:15px 20px;font-size:11px;font-weight:700}.dashboardFooter small{color:#b9c7d5;font-weight:400}.dashboardFooter .logout{background:#263b50;color:white;border:1px solid #526475;padding:10px 15px}.footer{color:#607086} @media(min-width:700px){.hero{min-height:210px}.hero h2{font-size:38px}.dashboardBody,.dashboardSession{margin-left:24px;margin-right:24px}.module:nth-child(n){min-height:170px;padding:20px}.module strong{font-size:17px}.module small{font-size:13px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}} @media(max-width:340px){.grid{grid-template-columns:1fr}.module:nth-child(n){min-height:115px}} 
+
+#inboundCamera{position:fixed;inset:0;z-index:10001;background:#111;color:white;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+#inboundCounter{padding:16px;background:#fff;color:#172534;white-space:pre-line;overflow-wrap:anywhere;font-weight:700;min-height:68px}
+#inboundReader{flex:1;min-height:0;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#111}
+#inboundReader video{max-width:100%;max-height:100%;object-fit:contain}
+#inboundCamera .scanHint{text-align:center;padding:12px;font-size:13px}
+#inboundCamera button{border-radius:0;flex-shrink:0;margin-bottom:env(safe-area-inset-bottom,0px)}
 </style>
 </head>
 
@@ -224,7 +231,7 @@ html,body{font-family:system-ui,-apple-system,Arial,sans-serif} .app{max-width:9
 <div class="hero"><div><small>OPERATIONS DASHBOARD</small><h2>LAST MILE</h2><p>Cepat · Akurat · Terintegrasi</p></div></div>
 <div class="session dashboardSession"><div><small>Username</small><b id="sessUser"></b></div><div><small>Origin HUB</small><b id="sessOrigin"></b></div></div>
 <div class="dashboardBody"><h2>Pilih Modul</h2><p class="muted">Kelola aktivitas operasional logistik.</p><div class="grid"><button type="button" class="module" onclick="openModule('inbound')"><span class="tileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10"/></svg></span><strong>INBOUND</strong><small>Penerimaan barang dan scan SN</small><i aria-hidden="true">→</i></button><button type="button" class="module" onclick="openModule('serial')"><span class="tileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v16M7 4v16M11 4v16M14 4v16M18 4v16M21 4v16"/></svg></span><strong>SERIAL NUMBER</strong><small>Dokumentasi foto nomor seri</small><i aria-hidden="true">→</i></button><button type="button" class="module" onclick="openModule('outbound')"><span class="tileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h13v12H2zM15 9h4l3 4v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></span><strong>OUTBOUND</strong><small>Pengeluaran dan pengiriman barang</small><i aria-hidden="true">→</i></button><button type="button" class="module" onclick="openModule('bast')"><span class="tileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg></span><strong>BAST BACK</strong><small>Pencatatan dokumen serah terima</small><i aria-hidden="true">→</i></button><button type="button" class="module" onclick="openModule('return')"><span class="tileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5L3 11l6 6M3 11h12a6 6 0 010 12"/></svg></span><strong>RETURN</strong><small>Proses pengembalian barang</small><i aria-hidden="true">→</i></button></div></div>
-<div class="dashboardFooter"><span>H JOEL LOGISTICS<br><small>Last Mile · V11</small></span><button class="logout" onclick="logout()">Keluar ↗</button></div>
+<div class="dashboardFooter"><span>H JOEL LOGISTICS<br><small>Last Mile · V14 Android</small></span><button class="logout" onclick="logout()">Keluar ↗</button></div>
 </section>
 
   <section id="formView" class="hidden">
@@ -290,7 +297,7 @@ html,body{font-family:system-ui,-apple-system,Arial,sans-serif} .app{max-width:9
 
 
         <div class="wizardNav">
-          <button class="btn dark" type="button" onclick="showWizardStep(1)">← KEMBALI</button>
+          <button class="btn dark" type="button" onclick="handleAppBack()">← KEMBALI</button>
           <button class="btn primary" id="scanNext" type="button" onclick="moduleName==='inbound'?saveData():showWizardStep(3)">SELANJUTNYA →</button>
         </div>
       </div>
@@ -339,7 +346,7 @@ html,body{font-family:system-ui,-apple-system,Arial,sans-serif} .app{max-width:9
 
       <button class="btn primary" style="margin-top:18px" id="saveBtn" onclick="saveData()">▣ SIMPAN DATA</button>
       <div id="saveStatus" class="status"></div>
-        <button class="btn dark" style="margin-top:10px" type="button" onclick="moduleName==='serial'?showWizardStep(1):showWizardStep(2)"><span id="photoBackLabel">← KEMBALI KE AWB</span></button>
+        <button class="btn dark" style="margin-top:10px" type="button" onclick="handleAppBack()"><span id="photoBackLabel">← KEMBALI KE AWB</span></button>
       </div>
     </div>
   </section>
@@ -359,6 +366,8 @@ html,body{font-family:system-ui,-apple-system,Arial,sans-serif} .app{max-width:9
 
   <div class="footer">H JOEL LOGISTICS · LAST MILE</div>
 </div>
+<div id="inboundCamera" class="hidden" role="dialog" aria-modal="true" aria-label="Scan SN">
+<div id="inboundCounter">Siap scan SN</div><div id="inboundReader"></div><div class="scanHint">Arahkan kamera ke seluruh barcode SN</div><button class="btn primary" onclick="stopScanner()">KEMBALI KE INBOUND</button></div>
 <script>
 if('serviceWorker' in navigator){
   navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
@@ -367,45 +376,63 @@ if('serviceWorker' in navigator){
 // PENTING: API_URL harus memakai deployment /exec yang berisi Code.gs terbaru, bukan deployment lama.
 const API_URL = 'https://script.google.com/macros/s/AKfycbwx52muo2JAdLMH4T4-1v08MjoqgO5xkka2URHoHkUblCEd94LkeXDrOo1UeVO0SDnFfg/exec';
 let cfg={vendor:[],keterangan:[],users:[]}, session=null, moduleName='', awbs=[], snItems=[], driverPhoto='';
+let inboundRecent=new Map();
 let scanner=null, scanLock=false, driverPhotoStream=null, snPhotoStream=null;
 
 let wizardStep=1;
 
-// Android / PWA navigation: keep an in-page history entry so Back reaches
-// popstate rather than leaving the application. Never reset entered form data.
-let backGuardReady=false;
-function armAndroidBack(){
-  try{
-    history.pushState({hJoelBackGuard:true,at:Date.now()},'',location.href);
-    backGuardReady=true;
-  }catch(e){console.warn('Back history unavailable',e)}
+// V13: each user-initiated screen has its own URL and history entry.
+let routeBusy=false, routeMuted=false, routeCurrent='', routeDepth=0;
+const routeSession=Date.now().toString(36);
+function isVisible(id){const el=document.getElementById(id);return !!el&&!el.classList.contains('hidden');}
+function routeWrite(path,replace=false){
+  if(routeMuted || path===routeCurrent)return;
+  if(!replace)routeDepth++;
+  history[replace?'replaceState':'pushState']({hjRoute:routeSession,path,depth:routeDepth},'', '#'+path);
+  routeCurrent=path;
 }
-function isVisible(id){
-  const el=document.getElementById(id);
-  return !!el && !el.classList.contains('hidden');
-}
-async function handleAppBack(){
-  if(isVisible('awbModalOverlay')){closeAwbModal();return;}
-  if(snPhotoStream){closeSnCamera();return;}
-  if(driverPhotoStream){closeDriverCamera();return;}
-  if(scanner){await stopScanner();return;}
-  if(isVisible('formView')){
-    if(wizardStep===3){showWizardStep(moduleName==='serial'?1:2);return;}
-    if(wizardStep===2){showWizardStep(1);return;}
-    await goHome();return;
+function routeBase(){routeDepth=0;routeCurrent='';routeWrite(session?'home':'login',true);}
+function stepPath(step=wizardStep){return moduleName+'/'+({1:'input',2:'scan',3:'photo'}[step]);}
+function routeClose(suffix){if(!routeMuted && routeCurrent.endsWith('/'+suffix)){history.back();}}
+function handleAppBack(){if(!routeBusy && routeDepth>0)history.back();}
+function hasDraft(){return awbs.length||snItems.length||driverPhoto||$('driverName').value.trim()||$('driverPhone').value.trim()||$('plateNo').value.trim()||$('vendor').value;}
+let pendingBackEvent=null;
+async function applyAndroidRoute(e){
+  if(routeBusy){pendingBackEvent=e;return;}
+  const old=routeCurrent, oldDepth=routeDepth;
+  const st=e.state;
+  const fragment=location.hash.slice(1);
+  const known=fragment==='home'||fragment==='login'||fragment.startsWith(moduleName+'/');
+  const target=st?.hjRoute===routeSession?st.path:(known?fragment:(session?'home':'login'));
+  const depth=st?.hjRoute===routeSession?st.depth:Math.max(0,oldDepth-1);
+  if($('saveBtn').disabled||$('scanNext').disabled || (target==='home' && isVisible('formView') && hasDraft() && !confirm('Kembali ke dashboard? Data yang belum disimpan akan hilang.'))){
+    history.go(oldDepth-depth || 1);return;
   }
-  // At the dashboard/login, keep the application open.
+  routeBusy=true;routeMuted=true;
+  try{
+    routeCurrent=target;routeDepth=depth;
+    if(isVisible('awbModalOverlay'))closeAwbModal();
+    if(!target.endsWith('/camera'))await stopScanner();
+    if(!target.endsWith('/sn-camera'))closeSnCamera();
+    if(!target.endsWith('/driver-camera'))closeDriverCamera();
+    if(target==='home'||target==='login'||!target.startsWith(moduleName+'/')){
+      if(session)await goHome();else logout();
+      routeCurrent=session?'home':'login';
+      if(target!==routeCurrent){history.replaceState({hjRoute:routeSession,path:routeCurrent,depth:0},'', '#'+routeCurrent);routeDepth=0;}
+    }else{
+      const step=target.split('/')[1];
+      showWizardStep(step==='input'?1:step==='scan'?2:3);
+      // Forward history does not reopen a camera without a fresh user gesture.
+      if(target.split('/').length>2){routeCurrent=stepPath();history.replaceState({hjRoute:routeSession,path:routeCurrent,depth:routeDepth},'', '#'+routeCurrent);}
+    }
+  }finally{routeMuted=false;routeBusy=false;if(pendingBackEvent){const next=pendingBackEvent;pendingBackEvent=null;applyAndroidRoute(next).catch(console.error);}}
 }
-window.addEventListener('popstate',function(){
-  // Restore the guard immediately; the next hardware Back remains in-app.
-  armAndroidBack();
-  Promise.resolve(handleAppBack()).catch(e=>console.error('Back navigation:',e));
-});
-// First entry must exist before the user navigates into a module.
-armAndroidBack();
-
+window.addEventListener('popstate',e=>applyAndroidRoute(e).catch(console.error));
+window.addEventListener('hashchange',()=>{if(location.hash.slice(1)!==routeCurrent&&!routeBusy)applyAndroidRoute({state:history.state}).catch(console.error);});
+routeBase();
 
 function showWizardStep(step){
+  if(!routeMuted && routeCurrent.split('/').length>2){handleAppBack();return;}
   const manual=document.getElementById('stepManual');
   const awbStep=document.getElementById('stepAwb');
   const photo=document.getElementById('stepPhoto');
@@ -416,7 +443,7 @@ function showWizardStep(step){
   }
 
   // Validasi hanya ketika maju.
-  if(step>1 && wizardStep===1){
+  if(!routeMuted && step>1 && wizardStep===1){
     const driver=document.getElementById('driverName');
     const phone=document.getElementById('driverPhone');
     const plate=document.getElementById('plateNo');
@@ -440,11 +467,13 @@ function showWizardStep(step){
     }
   }
 
-  if(step===3 && wizardStep===2 && moduleName!=='serial' && awbs.length===0){
+  if(!routeMuted && step===3 && wizardStep===2 && moduleName!=='serial' && awbs.length===0){
     status('saveStatus','Scan / Input minimal 1 AWB terlebih dahulu.','bad');
     return;
   }
 
+  if(!routeMuted && step<wizardStep){history.back();return;}
+  if(!routeMuted)routeWrite(stepPath(step));
   wizardStep=step;
 
   manual.style.display=step===1?'block':'none';
@@ -527,17 +556,16 @@ async function login(){
     );
 
     showHome();
-    armAndroidBack();
+    routeBase();
 
   }catch(e){
     status('loginStatus',e.message,'bad');
   }
 }
-function showHome(){$('loginView').classList.add('hidden');$('formView').classList.add('hidden');$('homeView').classList.remove('hidden');$('sessUser').textContent=session.username;$('sessOrigin').textContent=session.origin}
-function logout(){localStorage.removeItem('hjoelSession');session=null;$('homeView').classList.add('hidden');$('formView').classList.add('hidden');$('loginView').classList.remove('hidden');$('usernameInput').value=''}
+function showHome(){if(!routeMuted && routeCurrent!=='home')routeBase();$('loginView').classList.add('hidden');$('formView').classList.add('hidden');$('homeView').classList.remove('hidden');$('sessUser').textContent=session.username;$('sessOrigin').textContent=session.origin}
+function logout(){localStorage.removeItem('hjoelSession');session=null;if(!routeMuted)routeBase();$('homeView').classList.add('hidden');$('formView').classList.add('hidden');$('loginView').classList.remove('hidden');$('usernameInput').value=''}
 async function goHome(){await stopScanner();closeDriverCamera();closeSnCamera();resetForm();showHome()}
 function openModule(m){
-  armAndroidBack();
   moduleName=m;
 
   // Tampilkan form lebih dulu, baru reset dan tentukan tahap.
@@ -661,6 +689,7 @@ function manualAWB(){
   const input=$('manualAwbInput');
   if(!overlay||!input)return;
 
+  routeWrite(stepPath()+'/manual');
   input.value='';
   overlay.classList.remove('hidden');
 
@@ -672,6 +701,7 @@ function manualAWB(){
 function closeAwbModal(){
   const overlay=$('awbModalOverlay');
   if(overlay)overlay.classList.add('hidden');
+  routeClose('manual');
 }
 
 function awbModalBackdrop(event){
@@ -771,26 +801,43 @@ function renderSN(){
 function removeSN(i){snItems.splice(i,1);renderSN()}
 function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=850;g.gain.value=.08;o.start();o.stop(a.currentTime+.08)}catch(e){}}
+let scannerStarting=null;
 async function scanAWB(){
   hideStatus('saveStatus');
   if(moduleName==='return' && awbs.length>=1){
     return status('saveStatus','Return hanya dapat scan 1 AWB. Hapus AWB jika ingin scan ulang.','bad');
   }
   if(scanner) return;
+  inboundRecent.clear();
   if(moduleName==='inbound' && window.HJoelScanner){
     window.HJoelScanner.scanSN();
     return;
   }
 
+  routeWrite(stepPath()+'/camera');
   try{
-    scanner = new Html5Qrcode('reader',moduleName==='inbound'?{formatsToSupport:[Html5QrcodeSupportedFormats.CODE_128,Html5QrcodeSupportedFormats.CODE_39,Html5QrcodeSupportedFormats.CODE_93,Html5QrcodeSupportedFormats.ITF]}:{});
-    await scanner.start(
+    const inbound=moduleName==='inbound';
+    if(inbound){$('inboundCamera').classList.remove('hidden');$('inboundCounter').textContent='Siap scan SN\nTotal: '+awbs.length;}
+    scanner = new Html5Qrcode(inbound?'inboundReader':'reader',moduleName==='inbound'?{formatsToSupport:[Html5QrcodeSupportedFormats.CODE_128,Html5QrcodeSupportedFormats.CODE_39,Html5QrcodeSupportedFormats.CODE_93,Html5QrcodeSupportedFormats.ITF,Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8,Html5QrcodeSupportedFormats.UPC_A,Html5QrcodeSupportedFormats.UPC_E],useBarCodeDetectorIfSupported:false}:{});
+    scannerStarting=scanner.start(
       {facingMode:'environment'},
       {
         fps:15,
-        ...(moduleName==='inbound'?{videoConstraints:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}}:{qrbox:function(width,height){return {width:Math.floor(width*.90),height:Math.min(140,Math.floor(height*.8))};}})
+        ...(moduleName==='inbound'?{videoConstraints:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},qrbox:function(width,height){return {width:Math.floor(width*.94),height:Math.min(Math.floor(height*.85),Math.max(50,Math.floor(width*.94*.28))) };}}:{qrbox:function(width,height){return {width:Math.floor(width*.90),height:Math.min(140,Math.floor(height*.8))};}})
       },
       async function(decodedText){
+        if(moduleName==='inbound'){
+          const value=String(decodedText||'').trim();
+          if(!/^[A-Za-z0-9-]+$/.test(value))return;
+          const now=Date.now(),last=inboundRecent.get(value);
+          inboundRecent.set(value,now);
+          if(last!==undefined && now-last<1500)return;
+          const result=window.onNativeSN(value);
+          $('inboundCounter').textContent=(result.accepted?'SN berhasil: ':'SN duplikat: ')+value+'\nTotal: '+result.total;
+          if(result.accepted){beep();if(navigator.vibrate)navigator.vibrate(100);}
+          else status('saveStatus','SN sudah ada dalam daftar.','bad');
+          return;
+        }
         if(scanLock) return;
         const awb=String(decodedText||'').trim();
         if(!awb) return;
@@ -810,10 +857,19 @@ async function scanAWB(){
       },
       function(){}
     );
+    await scannerStarting;
+    scannerStarting=null;
+    if(!scanner)return;
+    if(moduleName==='inbound'){try{const caps=scanner.getRunningTrackCapabilities();if(caps.focusMode && caps.focusMode.includes('continuous'))await scanner.applyVideoConstraints({advanced:[{focusMode:'continuous'}]});}catch(_){} }
     $('btnStartScanner').classList.add('hidden');
     $('btnStopScanner').classList.remove('hidden');
   }catch(e){
+    scannerStarting=null;
+    try{if(scanner)scanner.clear()}catch(_){}
     scanner=null;
+    $('inboundCamera').classList.add('hidden');
+    routeClose('camera');
+    alert('Kamera scanner gagal dibuka. Periksa izin kamera.');
     status('saveStatus','Kamera scanner gagal dibuka: '+e.message,'bad');
   }
 }
@@ -827,6 +883,9 @@ window.onNativeSN = function(value){
   return {accepted,total:awbs.length};
 };
 async function stopScanner(){
+  routeClose('camera');
+  if(scannerStarting){try{await scannerStarting}catch(_){} }
+  $('inboundCamera').classList.add('hidden');
   if(scanner){
     try{await scanner.stop();scanner.clear()}catch(e){}
     scanner=null;
@@ -864,9 +923,10 @@ async function openSnCamera(){
     );
   }
 
-  await stopScanner();
   closeDriverCamera();
   closeSnCamera();
+  routeWrite(stepPath()+'/sn-camera');
+  await stopScanner();
 
   try{
     snPhotoStream=await navigator.mediaDevices.getUserMedia({
@@ -876,6 +936,7 @@ async function openSnCamera(){
       audio:false
     });
 
+    if(!routeCurrent.endsWith('/sn-camera')){snPhotoStream.getTracks().forEach(t=>t.stop());snPhotoStream=null;return;}
     const video=$('snVideo');
     video.srcObject=snPhotoStream;
     await video.play();
@@ -888,6 +949,7 @@ async function openSnCamera(){
       : 'Kamera SN aktif. Foto '+(snItems.length+1)+' dari maksimal '+getSnMax()+'.';
 
   }catch(e){
+    routeClose('sn-camera');
     console.error(e);
     status(
       'saveStatus',
@@ -987,6 +1049,7 @@ async function captureSnPhoto(){
 
 
 function closeSnCamera(){
+  routeClose('sn-camera');
   if(snPhotoStream){
     snPhotoStream
       .getTracks()
@@ -1039,13 +1102,15 @@ async function compressFile(file,max=1280,q=.72){const data=await fileToDataURL(
 function fileToDataURL(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})} function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
 async function openDriverCamera(){
   hideStatus('saveStatus');
-  await stopScanner();
   closeDriverCamera();
+  routeWrite(stepPath()+'/driver-camera');
+  await stopScanner();
   try{
     driverPhotoStream=await navigator.mediaDevices.getUserMedia({
       video:{facingMode:{ideal:'environment'}},
       audio:false
     });
+    if(!routeCurrent.endsWith('/driver-camera')){driverPhotoStream.getTracks().forEach(t=>t.stop());driverPhotoStream=null;return;}
     const video=$('driverVideo');
     video.srcObject=driverPhotoStream;
     await video.play();
@@ -1053,6 +1118,7 @@ async function openDriverCamera(){
     $('btnOpenDriverCamera').classList.add('hidden');
     $('btnRetakeDriver').classList.add('hidden');
   }catch(e){
+    routeClose('driver-camera');
     status('saveStatus','Kamera Driver tidak dapat dibuka. Izinkan akses kamera.','bad');
   }
 }
@@ -1086,6 +1152,7 @@ async function captureDriverPhoto(){
 }
 
 function closeDriverCamera(){
+  routeClose('driver-camera');
   if(driverPhotoStream){
     driverPhotoStream.getTracks().forEach(t=>t.stop());
     driverPhotoStream=null;
@@ -1133,7 +1200,7 @@ function logDoubleScan(awb){
   if(navigator.vibrate)navigator.vibrate([120,80,120]);
 }
 
-async function saveData(){await stopScanner();closeDriverCamera();closeSnCamera();const v=validate();if(v)return status('saveStatus',v,'bad');const requestId=(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));const payload={requestId,module:moduleName,username:session.username,origin:session.origin,awbs,driverName:$('driverName').value.trim().toUpperCase(),driverPhone:$('driverPhone').value.trim(),plateNo:$('plateNo').value.trim().toUpperCase(),vendor:$('vendor').value,keterangan:$('keterangan').value,reason:$('reason').value.trim(),driverPhoto,sns:moduleName==='inbound'?awbs:snItems.map(()=>''),snPhotos:snItems.map(x=>x.photo)};$('saveBtn').disabled=true;$('scanNext').disabled=true;status('saveStatus',moduleName==='inbound'?'Menyimpan SN...':'Mengupload foto dan menyimpan data...','wait');try{if(API_URL.includes('PASTE_'))throw new Error('Isi API_URL pada index.html dengan URL Apps Script /exec'); const fd=new URLSearchParams();fd.set('payload',JSON.stringify(payload)); await fetch(API_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:fd.toString()}); const ok=await waitStatus(requestId);if(!ok.ok)throw new Error(ok.message||'Gagal menyimpan');status('saveStatus',ok.message||'Data tersimpan','ok');setTimeout(()=>goHome(),1200)}catch(e){status('saveStatus',e.message,'bad')}finally{$('saveBtn').disabled=false;$('scanNext').disabled=false}}
+async function saveData(){if(routeCurrent.endsWith('/camera')){await stopScanner();return;}await stopScanner();closeDriverCamera();closeSnCamera();const v=validate();if(v)return status('saveStatus',v,'bad');const requestId=(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));const payload={requestId,module:moduleName,username:session.username,origin:session.origin,awbs,driverName:$('driverName').value.trim().toUpperCase(),driverPhone:$('driverPhone').value.trim(),plateNo:$('plateNo').value.trim().toUpperCase(),vendor:$('vendor').value,keterangan:$('keterangan').value,reason:$('reason').value.trim(),driverPhoto,sns:moduleName==='inbound'?awbs:snItems.map(()=>''),snPhotos:snItems.map(x=>x.photo)};$('saveBtn').disabled=true;$('scanNext').disabled=true;status('saveStatus',moduleName==='inbound'?'Menyimpan SN...':'Mengupload foto dan menyimpan data...','wait');try{if(API_URL.includes('PASTE_'))throw new Error('Isi API_URL pada index.html dengan URL Apps Script /exec'); const fd=new URLSearchParams();fd.set('payload',JSON.stringify(payload)); await fetch(API_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:fd.toString()}); const ok=await waitStatus(requestId);if(!ok.ok)throw new Error(ok.message||'Gagal menyimpan');status('saveStatus',ok.message||'Data tersimpan','ok');setTimeout(()=>{resetForm();if(routeDepth>0)history.go(-routeDepth);else goHome();},1200)}catch(e){status('saveStatus',e.message,'bad')}finally{$('saveBtn').disabled=false;$('scanNext').disabled=false}}
 async function waitStatus(id){
   for(let i=0;i<30;i++){
     await new Promise(r=>setTimeout(r,1000));
