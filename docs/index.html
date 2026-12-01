@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="apple-touch-icon" href="icon-192.png" />
 <title>Last Mile - H Joel Logistics</title>
-<meta name="app-version" content="hjoel-v11">
+<meta name="app-version" content="hjoel-v11-back2">
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
 
@@ -297,7 +297,7 @@ html,body{font-family:system-ui,-apple-system,Arial,sans-serif} .app{max-width:9
 
 
         <div class="wizardNav">
-          <button class="btn dark" type="button" onclick="showWizardStep(1)">← KEMBALI</button>
+          <button class="btn dark" type="button" onclick="handleAppBack()">← KEMBALI</button>
           <button class="btn primary" id="scanNext" type="button" onclick="moduleName==='inbound'?saveData():showWizardStep(3)">SELANJUTNYA →</button>
         </div>
       </div>
@@ -346,7 +346,7 @@ html,body{font-family:system-ui,-apple-system,Arial,sans-serif} .app{max-width:9
 
       <button class="btn primary" style="margin-top:18px" id="saveBtn" onclick="saveData()">▣ SIMPAN DATA</button>
       <div id="saveStatus" class="status"></div>
-        <button class="btn dark" style="margin-top:10px" type="button" onclick="moduleName==='serial'?showWizardStep(1):showWizardStep(2)"><span id="photoBackLabel">← KEMBALI KE AWB</span></button>
+        <button class="btn dark" style="margin-top:10px" type="button" onclick="handleAppBack()"><span id="photoBackLabel">← KEMBALI KE AWB</span></button>
       </div>
     </div>
   </section>
@@ -381,15 +381,15 @@ let scanner=null, scanLock=false, driverPhotoStream=null, snPhotoStream=null;
 
 let wizardStep=1;
 
-// Android / PWA navigation: keep an in-page history entry so Back reaches
-// popstate rather than leaving the application. Never reset entered form data.
-let backBusy=false;
+// Real history entries are created during user-initiated forward navigation.
+let backBusy=false, backActivated=false;
 function armAndroidBack(force=false){
   try{
-    if(force || !history.state || !history.state.hJoelBackGuard){
+    if(!backActivated)return;
+    if(force || !history.state?.hJoelBackGuard){
       history.pushState({hJoelBackGuard:true},'',location.href);
     }
-  }catch(e){console.warn('Back history unavailable',e)}
+  }catch(e){console.warn('Back history unavailable',e);}
 }
 function isVisible(id){
   const el=document.getElementById(id);
@@ -402,45 +402,34 @@ async function handleAppBack(){
     if(isVisible('awbModalOverlay')){closeAwbModal();return;}
     if(snPhotoStream){closeSnCamera();return;}
     if(driverPhotoStream){closeDriverCamera();return;}
-    if(scanner){await stopScanner();return;}
+    if(scanner || isVisible('inboundCamera')){await stopScanner();return;}
     if(isVisible('formView')){
       if($('saveBtn').disabled || $('scanNext').disabled)return;
       if(wizardStep===3){showWizardStep(moduleName==='serial'?1:2);return;}
       if(wizardStep===2){showWizardStep(1);return;}
       if((awbs.length || snItems.length || driverPhoto || $('driverName').value.trim()) && !confirm('Kembali ke menu utama? Data yang belum disimpan akan hilang.'))return;
-      await goHome();return;
+      await goHome();
     }
   }finally{backBusy=false;}
 }
-window.addEventListener('popstate',function(){
-  armAndroidBack(true);
-  handleAppBack().catch(e=>console.error('Back navigation:',e));
+window.addEventListener('popstate',async function(){
+  // Do not push on every pop: Chrome can skip synthetic entries without a gesture.
+  await handleAppBack();
+  if(!history.state?.hJoelBackGuard)armAndroidBack();
 });
-// Chrome may skip history entries created before a user gesture.
-// Install the guard on the first real interaction, not just page load.
-function activateBackGuard(){
-  try{
-    history.replaceState({hJoelBackBase:true},'',location.href);
-    armAndroidBack();
-  }catch(e){console.warn(e)}
-}
-let backActivated=false;
 function onBackActivation(e){
   if(!e.isTrusted)return;
   if(!backActivated){
     backActivated=true;
-    activateBackGuard();
+    history.replaceState({hJoelBackBase:true},'',location.href);
+    armAndroidBack();
   }
-  // Create a user-activated history entry for each forward navigation.
   const target=e.target.closest && e.target.closest('button');
-  if(target && (target.matches('.module') || /nextFromManual|showWizardStep\(3\)|scanAWB|manualAWB|startScanner|openAwbModal|openSnCamera|openDriverCamera/.test(target.getAttribute('onclick')||''))){
-    armAndroidBack(true);
-  }
+  if(target && /scanAWB|manualAWB|openSnCamera|openDriverCamera/.test(target.getAttribute('onclick')||''))armAndroidBack(true);
 }
 document.addEventListener('click',onBackActivation,true);
 document.addEventListener('keydown',onBackActivation,true);
 window.addEventListener('pageshow',()=>{if(backActivated)armAndroidBack();});
-
 
 function showWizardStep(step){
   const manual=document.getElementById('stepManual');
@@ -809,6 +798,7 @@ function renderSN(){
 function removeSN(i){snItems.splice(i,1);renderSN()}
 function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=850;g.gain.value=.08;o.start();o.stop(a.currentTime+.08)}catch(e){}}
+let scannerStarting=null;
 async function scanAWB(){
   hideStatus('saveStatus');
   if(moduleName==='return' && awbs.length>=1){
@@ -825,7 +815,7 @@ async function scanAWB(){
     const inbound=moduleName==='inbound';
     if(inbound){$('inboundCamera').classList.remove('hidden');$('inboundCounter').textContent='Siap scan SN\nTotal: '+awbs.length;}
     scanner = new Html5Qrcode(inbound?'inboundReader':'reader',moduleName==='inbound'?{formatsToSupport:[Html5QrcodeSupportedFormats.CODE_128,Html5QrcodeSupportedFormats.CODE_39,Html5QrcodeSupportedFormats.CODE_93,Html5QrcodeSupportedFormats.ITF,Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8,Html5QrcodeSupportedFormats.UPC_A,Html5QrcodeSupportedFormats.UPC_E],useBarCodeDetectorIfSupported:false}:{});
-    await scanner.start(
+    scannerStarting=scanner.start(
       {facingMode:'environment'},
       {
         fps:15,
@@ -863,10 +853,14 @@ async function scanAWB(){
       },
       function(){}
     );
+    await scannerStarting;
+    scannerStarting=null;
+    if(!scanner)return;
     if(moduleName==='inbound'){try{const caps=scanner.getRunningTrackCapabilities();if(caps.focusMode && caps.focusMode.includes('continuous'))await scanner.applyVideoConstraints({advanced:[{focusMode:'continuous'}]});}catch(_){} }
     $('btnStartScanner').classList.add('hidden');
     $('btnStopScanner').classList.remove('hidden');
   }catch(e){
+    scannerStarting=null;
     try{if(scanner)scanner.clear()}catch(_){}
     scanner=null;
     $('inboundCamera').classList.add('hidden');
@@ -884,6 +878,7 @@ window.onNativeSN = function(value){
   return {accepted,total:awbs.length};
 };
 async function stopScanner(){
+  if(scannerStarting){try{await scannerStarting}catch(_){} }
   $('inboundCamera').classList.add('hidden');
   if(scanner){
     try{await scanner.stop();scanner.clear()}catch(e){}
