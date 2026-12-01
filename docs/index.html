@@ -201,6 +201,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--orange);box-shadow:0 
 /* V11 corporate interface */
 :root{--bg:#edf1f5;--dark:#172534;--line:#dce3eb;--orange:#e96308;--muted:#607086}
 html,body{font-family:system-ui,-apple-system,Arial,sans-serif} .app{max-width:960px;background:#f6f8fa;padding-bottom:12px} .brand{padding:16px 22px;border-bottom:1px solid var(--line)} .brand img{max-width:240px}.sub{font-size:10px;color:#607086}.card{border-color:var(--line);box-shadow:0 5px 20px #17253409}.btn{border-radius:12px}.formHeader{background:white}.hero{min-height:150px;display:flex;align-items:center;padding:24px;color:white;background:linear-gradient(90deg,#142331 10%,#142331ed 35%,#14233125 100%),url('fleet.jpg') right center/auto 100% no-repeat,#142331}.hero small{font-size:10px;letter-spacing:1.5px;color:#ffad72;font-weight:700}.hero h2{font-size:28px;letter-spacing:2px;margin:8px 0}.hero p{font-size:12px;margin:0;color:#e4eaf0}.dashboardSession{display:grid;grid-template-columns:1fr 1fr;margin:16px;padding:15px;background:white;border:1px solid var(--line);border-radius:14px;gap:12px}.dashboardSession div+div{border-left:1px solid var(--line);padding-left:15px}.dashboardSession small,.dashboardSession b{display:block;overflow-wrap:anywhere}.dashboardSession small{color:var(--muted)}.dashboardSession b{font-size:15px}.dashboardBody{padding:0 16px 18px}.dashboardBody h2{font-size:20px;margin:0}.dashboardBody p{margin:4px 0 0}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.module:nth-child(n){background:white;color:var(--dark);border:1px solid var(--line);border-bottom:4px solid var(--accent);border-radius:14px;min-height:150px;padding:14px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;text-align:left;position:relative;box-shadow:0 4px 12px #17253408;cursor:pointer}.module:nth-child(1){--accent:#e96308}.module:nth-child(2){--accent:#2376cf}.module:nth-child(3){--accent:#263b50}.module:nth-child(4){--accent:#16824d}.module:nth-child(5){--accent:#00838f}.module .tileIcon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--accent);color:white}.tileIcon svg{width:25px;height:25px}.module strong{font-size:13px;line-height:1.2}.module small{font-size:11px;font-weight:400;color:var(--muted);line-height:1.4;padding-right:10px}.module i{position:absolute;right:12px;top:17px;color:var(--accent);font-style:normal;font-size:20px}.dashboardFooter{display:flex;justify-content:space-between;align-items:center;background:#172534;color:white;padding:15px 20px;font-size:11px;font-weight:700}.dashboardFooter small{color:#b9c7d5;font-weight:400}.dashboardFooter .logout{background:#263b50;color:white;border:1px solid #526475;padding:10px 15px}.footer{color:#607086} @media(min-width:700px){.hero{min-height:210px}.hero h2{font-size:38px}.dashboardBody,.dashboardSession{margin-left:24px;margin-right:24px}.module:nth-child(n){min-height:170px;padding:20px}.module strong{font-size:17px}.module small{font-size:13px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}} @media(max-width:340px){.grid{grid-template-columns:1fr}.module:nth-child(n){min-height:115px}} 
+
+#inboundCamera{position:fixed;inset:0;z-index:10001;background:#111;color:white;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+#inboundCounter{padding:16px;background:#fff;color:#172534;white-space:pre-line;overflow-wrap:anywhere;font-weight:700;min-height:68px}
+#inboundReader{flex:1;min-height:0;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#111}
+#inboundReader video{max-width:100%;max-height:100%;object-fit:contain}
+#inboundCamera .scanHint{text-align:center;padding:12px;font-size:13px}
+#inboundCamera button{border-radius:0;flex-shrink:0;margin-bottom:env(safe-area-inset-bottom,0px)}
 </style>
 </head>
 
@@ -359,6 +366,8 @@ html,body{font-family:system-ui,-apple-system,Arial,sans-serif} .app{max-width:9
 
   <div class="footer">H JOEL LOGISTICS · LAST MILE</div>
 </div>
+<div id="inboundCamera" class="hidden" role="dialog" aria-modal="true" aria-label="Scan SN">
+<div id="inboundCounter">Siap scan SN</div><div id="inboundReader"></div><div class="scanHint">Arahkan kamera ke seluruh barcode SN</div><button class="btn primary" onclick="stopScanner()">KEMBALI KE INBOUND</button></div>
 <script>
 if('serviceWorker' in navigator){
   navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
@@ -375,9 +384,9 @@ let wizardStep=1;
 // Android / PWA navigation: keep an in-page history entry so Back reaches
 // popstate rather than leaving the application. Never reset entered form data.
 let backBusy=false;
-function armAndroidBack(){
+function armAndroidBack(force=false){
   try{
-    if(!history.state || !history.state.hJoelBackGuard){
+    if(force || !history.state || !history.state.hJoelBackGuard){
       history.pushState({hJoelBackGuard:true},'',location.href);
     }
   }catch(e){console.warn('Back history unavailable',e)}
@@ -404,7 +413,7 @@ async function handleAppBack(){
   }finally{backBusy=false;}
 }
 window.addEventListener('popstate',function(){
-  armAndroidBack();
+  armAndroidBack(true);
   handleAppBack().catch(e=>console.error('Back navigation:',e));
 });
 // Chrome may skip history entries created before a user gesture.
@@ -417,9 +426,16 @@ function activateBackGuard(){
 }
 let backActivated=false;
 function onBackActivation(e){
-  if(backActivated || !e.isTrusted)return;
-  backActivated=true;
-  activateBackGuard();
+  if(!e.isTrusted)return;
+  if(!backActivated){
+    backActivated=true;
+    activateBackGuard();
+  }
+  // Create a user-activated history entry for each forward navigation.
+  const target=e.target.closest && e.target.closest('button');
+  if(target && (target.matches('.module') || /nextFromManual|showWizardStep\(3\)|scanAWB|manualAWB|startScanner|openAwbModal|openSnCamera|openDriverCamera/.test(target.getAttribute('onclick')||''))){
+    armAndroidBack(true);
+  }
 }
 document.addEventListener('click',onBackActivation,true);
 document.addEventListener('keydown',onBackActivation,true);
@@ -466,6 +482,7 @@ function showWizardStep(step){
     return;
   }
 
+  if(step>wizardStep)armAndroidBack(true);
   wizardStep=step;
 
   manual.style.display=step===1?'block':'none';
@@ -558,7 +575,7 @@ function showHome(){$('loginView').classList.add('hidden');$('formView').classLi
 function logout(){localStorage.removeItem('hjoelSession');session=null;$('homeView').classList.add('hidden');$('formView').classList.add('hidden');$('loginView').classList.remove('hidden');$('usernameInput').value=''}
 async function goHome(){await stopScanner();closeDriverCamera();closeSnCamera();resetForm();showHome()}
 function openModule(m){
-  armAndroidBack();
+  armAndroidBack(true);
   moduleName=m;
 
   // Tampilkan form lebih dulu, baru reset dan tentukan tahap.
@@ -805,7 +822,9 @@ async function scanAWB(){
   }
 
   try{
-    scanner = new Html5Qrcode('reader',moduleName==='inbound'?{formatsToSupport:[Html5QrcodeSupportedFormats.CODE_128,Html5QrcodeSupportedFormats.CODE_39,Html5QrcodeSupportedFormats.CODE_93,Html5QrcodeSupportedFormats.ITF,Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8,Html5QrcodeSupportedFormats.UPC_A,Html5QrcodeSupportedFormats.UPC_E],useBarCodeDetectorIfSupported:false}:{});
+    const inbound=moduleName==='inbound';
+    if(inbound){$('inboundCamera').classList.remove('hidden');$('inboundCounter').textContent='Siap scan SN\nTotal: '+awbs.length;}
+    scanner = new Html5Qrcode(inbound?'inboundReader':'reader',moduleName==='inbound'?{formatsToSupport:[Html5QrcodeSupportedFormats.CODE_128,Html5QrcodeSupportedFormats.CODE_39,Html5QrcodeSupportedFormats.CODE_93,Html5QrcodeSupportedFormats.ITF,Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8,Html5QrcodeSupportedFormats.UPC_A,Html5QrcodeSupportedFormats.UPC_E],useBarCodeDetectorIfSupported:false}:{});
     await scanner.start(
       {facingMode:'environment'},
       {
@@ -820,6 +839,7 @@ async function scanAWB(){
           inboundRecent.set(value,now);
           if(last!==undefined && now-last<1500)return;
           const result=window.onNativeSN(value);
+          $('inboundCounter').textContent=(result.accepted?'SN berhasil: ':'SN duplikat: ')+value+'\nTotal: '+result.total;
           if(result.accepted){beep();if(navigator.vibrate)navigator.vibrate(100);}
           else status('saveStatus','SN sudah ada dalam daftar.','bad');
           return;
@@ -843,11 +863,14 @@ async function scanAWB(){
       },
       function(){}
     );
+    if(moduleName==='inbound'){try{const caps=scanner.getRunningTrackCapabilities();if(caps.focusMode && caps.focusMode.includes('continuous'))await scanner.applyVideoConstraints({advanced:[{focusMode:'continuous'}]});}catch(_){} }
     $('btnStartScanner').classList.add('hidden');
     $('btnStopScanner').classList.remove('hidden');
   }catch(e){
     try{if(scanner)scanner.clear()}catch(_){}
     scanner=null;
+    $('inboundCamera').classList.add('hidden');
+    alert('Kamera scanner gagal dibuka. Periksa izin kamera.');
     status('saveStatus','Kamera scanner gagal dibuka: '+e.message,'bad');
   }
 }
@@ -861,6 +884,7 @@ window.onNativeSN = function(value){
   return {accepted,total:awbs.length};
 };
 async function stopScanner(){
+  $('inboundCamera').classList.add('hidden');
   if(scanner){
     try{await scanner.stop();scanner.clear()}catch(e){}
     scanner=null;
