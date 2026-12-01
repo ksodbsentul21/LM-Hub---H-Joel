@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="apple-touch-icon" href="icon-192.png" />
 <title>Last Mile - H Joel Logistics</title>
-<meta name="app-version" content="hjoel-v11-back2">
+<meta name="app-version" content="hjoel-v13-back2">
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
 
@@ -231,7 +231,7 @@ html,body{font-family:system-ui,-apple-system,Arial,sans-serif} .app{max-width:9
 <div class="hero"><div><small>OPERATIONS DASHBOARD</small><h2>LAST MILE</h2><p>Cepat · Akurat · Terintegrasi</p></div></div>
 <div class="session dashboardSession"><div><small>Username</small><b id="sessUser"></b></div><div><small>Origin HUB</small><b id="sessOrigin"></b></div></div>
 <div class="dashboardBody"><h2>Pilih Modul</h2><p class="muted">Kelola aktivitas operasional logistik.</p><div class="grid"><button type="button" class="module" onclick="openModule('inbound')"><span class="tileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10"/></svg></span><strong>INBOUND</strong><small>Penerimaan barang dan scan SN</small><i aria-hidden="true">→</i></button><button type="button" class="module" onclick="openModule('serial')"><span class="tileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v16M7 4v16M11 4v16M14 4v16M18 4v16M21 4v16"/></svg></span><strong>SERIAL NUMBER</strong><small>Dokumentasi foto nomor seri</small><i aria-hidden="true">→</i></button><button type="button" class="module" onclick="openModule('outbound')"><span class="tileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h13v12H2zM15 9h4l3 4v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></span><strong>OUTBOUND</strong><small>Pengeluaran dan pengiriman barang</small><i aria-hidden="true">→</i></button><button type="button" class="module" onclick="openModule('bast')"><span class="tileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg></span><strong>BAST BACK</strong><small>Pencatatan dokumen serah terima</small><i aria-hidden="true">→</i></button><button type="button" class="module" onclick="openModule('return')"><span class="tileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5L3 11l6 6M3 11h12a6 6 0 010 12"/></svg></span><strong>RETURN</strong><small>Proses pengembalian barang</small><i aria-hidden="true">→</i></button></div></div>
-<div class="dashboardFooter"><span>H JOEL LOGISTICS<br><small>Last Mile · V11</small></span><button class="logout" onclick="logout()">Keluar ↗</button></div>
+<div class="dashboardFooter"><span>H JOEL LOGISTICS<br><small>Last Mile · V13</small></span><button class="logout" onclick="logout()">Keluar ↗</button></div>
 </section>
 
   <section id="formView" class="hidden">
@@ -381,57 +381,53 @@ let scanner=null, scanLock=false, driverPhotoStream=null, snPhotoStream=null;
 
 let wizardStep=1;
 
-// Real history entries are created during user-initiated forward navigation.
-let backBusy=false, backActivated=false;
-function armAndroidBack(force=false){
-  try{
-    if(!backActivated)return;
-    if(force || !history.state?.hJoelBackGuard){
-      history.pushState({hJoelBackGuard:true},'',location.href);
-    }
-  }catch(e){console.warn('Back history unavailable',e);}
+// V13: each user-initiated screen has its own URL and history entry.
+let routeBusy=false, routeMuted=false, routeCurrent='', routeDepth=0;
+const routeSession=Date.now().toString(36);
+function isVisible(id){const el=document.getElementById(id);return !!el&&!el.classList.contains('hidden');}
+function routeWrite(path,replace=false){
+  if(routeMuted || path===routeCurrent)return;
+  if(!replace)routeDepth++;
+  history[replace?'replaceState':'pushState']({hjRoute:routeSession,path,depth:routeDepth},'', '#'+path);
+  routeCurrent=path;
 }
-function isVisible(id){
-  const el=document.getElementById(id);
-  return !!el && !el.classList.contains('hidden');
-}
-async function handleAppBack(){
-  if(backBusy)return;
-  backBusy=true;
-  try{
-    if(isVisible('awbModalOverlay')){closeAwbModal();return;}
-    if(snPhotoStream){closeSnCamera();return;}
-    if(driverPhotoStream){closeDriverCamera();return;}
-    if(scanner || isVisible('inboundCamera')){await stopScanner();return;}
-    if(isVisible('formView')){
-      if($('saveBtn').disabled || $('scanNext').disabled)return;
-      if(wizardStep===3){showWizardStep(moduleName==='serial'?1:2);return;}
-      if(wizardStep===2){showWizardStep(1);return;}
-      if((awbs.length || snItems.length || driverPhoto || $('driverName').value.trim()) && !confirm('Kembali ke menu utama? Data yang belum disimpan akan hilang.'))return;
-      await goHome();
-    }
-  }finally{backBusy=false;}
-}
-window.addEventListener('popstate',async function(){
-  // Do not push on every pop: Chrome can skip synthetic entries without a gesture.
-  await handleAppBack();
-  if(!history.state?.hJoelBackGuard)armAndroidBack();
-});
-function onBackActivation(e){
-  if(!e.isTrusted)return;
-  if(!backActivated){
-    backActivated=true;
-    history.replaceState({hJoelBackBase:true},'',location.href);
-    armAndroidBack();
+function routeBase(){routeDepth=0;routeCurrent='';routeWrite(session?'home':'login',true);}
+function stepPath(step=wizardStep){return moduleName+'/'+({1:'input',2:'scan',3:'photo'}[step]);}
+function routeClose(suffix){if(!routeMuted && routeCurrent.endsWith('/'+suffix)){history.back();}}
+function handleAppBack(){if(!routeBusy && routeDepth>0)history.back();}
+function hasDraft(){return awbs.length||snItems.length||driverPhoto||$('driverName').value.trim()||$('driverPhone').value.trim()||$('plateNo').value.trim()||$('vendor').value;}
+window.addEventListener('popstate',async e=>{
+  if(routeBusy)return;
+  const old=routeCurrent, oldDepth=routeDepth;
+  const st=e.state;
+  const target=st?.hjRoute===routeSession?st.path:(session?'home':'login');
+  const depth=st?.hjRoute===routeSession?st.depth:0;
+  if($('saveBtn').disabled||$('scanNext').disabled || (target==='home' && isVisible('formView') && hasDraft() && !confirm('Kembali ke dashboard? Data yang belum disimpan akan hilang.'))){
+    history.go(oldDepth-depth || 1);return;
   }
-  const target=e.target.closest && e.target.closest('button');
-  if(target && /scanAWB|manualAWB|openSnCamera|openDriverCamera/.test(target.getAttribute('onclick')||''))armAndroidBack(true);
-}
-document.addEventListener('click',onBackActivation,true);
-document.addEventListener('keydown',onBackActivation,true);
-window.addEventListener('pageshow',()=>{if(backActivated)armAndroidBack();});
+  routeBusy=true;routeMuted=true;
+  try{
+    routeCurrent=target;routeDepth=depth;
+    if(isVisible('awbModalOverlay'))closeAwbModal();
+    if(!target.endsWith('/camera'))await stopScanner();
+    if(!target.endsWith('/sn-camera'))closeSnCamera();
+    if(!target.endsWith('/driver-camera'))closeDriverCamera();
+    if(target==='home'||target==='login'||!target.startsWith(moduleName+'/')){
+      if(session)await goHome();else logout();
+      routeCurrent=session?'home':'login';
+      if(target!==routeCurrent){history.replaceState({hjRoute:routeSession,path:routeCurrent,depth:0},'', '#'+routeCurrent);routeDepth=0;}
+    }else{
+      const step=target.split('/')[1];
+      showWizardStep(step==='input'?1:step==='scan'?2:3);
+      // Forward history does not reopen a camera without a fresh user gesture.
+      if(target.split('/').length>2){routeCurrent=stepPath();history.replaceState({hjRoute:routeSession,path:routeCurrent,depth:routeDepth},'', '#'+routeCurrent);}
+    }
+  }finally{routeMuted=false;routeBusy=false;}
+});
+routeBase();
 
 function showWizardStep(step){
+  if(!routeMuted && routeCurrent.split('/').length>2){handleAppBack();return;}
   const manual=document.getElementById('stepManual');
   const awbStep=document.getElementById('stepAwb');
   const photo=document.getElementById('stepPhoto');
@@ -442,7 +438,7 @@ function showWizardStep(step){
   }
 
   // Validasi hanya ketika maju.
-  if(step>1 && wizardStep===1){
+  if(!routeMuted && step>1 && wizardStep===1){
     const driver=document.getElementById('driverName');
     const phone=document.getElementById('driverPhone');
     const plate=document.getElementById('plateNo');
@@ -466,12 +462,13 @@ function showWizardStep(step){
     }
   }
 
-  if(step===3 && wizardStep===2 && moduleName!=='serial' && awbs.length===0){
+  if(!routeMuted && step===3 && wizardStep===2 && moduleName!=='serial' && awbs.length===0){
     status('saveStatus','Scan / Input minimal 1 AWB terlebih dahulu.','bad');
     return;
   }
 
-  if(step>wizardStep)armAndroidBack(true);
+  if(!routeMuted && step<wizardStep){history.back();return;}
+  if(!routeMuted)routeWrite(stepPath(step));
   wizardStep=step;
 
   manual.style.display=step===1?'block':'none';
@@ -554,17 +551,16 @@ async function login(){
     );
 
     showHome();
-    armAndroidBack();
+    routeBase();
 
   }catch(e){
     status('loginStatus',e.message,'bad');
   }
 }
-function showHome(){$('loginView').classList.add('hidden');$('formView').classList.add('hidden');$('homeView').classList.remove('hidden');$('sessUser').textContent=session.username;$('sessOrigin').textContent=session.origin}
-function logout(){localStorage.removeItem('hjoelSession');session=null;$('homeView').classList.add('hidden');$('formView').classList.add('hidden');$('loginView').classList.remove('hidden');$('usernameInput').value=''}
+function showHome(){if(!routeMuted && routeCurrent!=='home')routeBase();$('loginView').classList.add('hidden');$('formView').classList.add('hidden');$('homeView').classList.remove('hidden');$('sessUser').textContent=session.username;$('sessOrigin').textContent=session.origin}
+function logout(){localStorage.removeItem('hjoelSession');session=null;if(!routeMuted)routeBase();$('homeView').classList.add('hidden');$('formView').classList.add('hidden');$('loginView').classList.remove('hidden');$('usernameInput').value=''}
 async function goHome(){await stopScanner();closeDriverCamera();closeSnCamera();resetForm();showHome()}
 function openModule(m){
-  armAndroidBack(true);
   moduleName=m;
 
   // Tampilkan form lebih dulu, baru reset dan tentukan tahap.
@@ -688,6 +684,7 @@ function manualAWB(){
   const input=$('manualAwbInput');
   if(!overlay||!input)return;
 
+  routeWrite(stepPath()+'/manual');
   input.value='';
   overlay.classList.remove('hidden');
 
@@ -699,6 +696,7 @@ function manualAWB(){
 function closeAwbModal(){
   const overlay=$('awbModalOverlay');
   if(overlay)overlay.classList.add('hidden');
+  routeClose('manual');
 }
 
 function awbModalBackdrop(event){
@@ -811,6 +809,7 @@ async function scanAWB(){
     return;
   }
 
+  routeWrite(stepPath()+'/camera');
   try{
     const inbound=moduleName==='inbound';
     if(inbound){$('inboundCamera').classList.remove('hidden');$('inboundCounter').textContent='Siap scan SN\nTotal: '+awbs.length;}
@@ -864,6 +863,7 @@ async function scanAWB(){
     try{if(scanner)scanner.clear()}catch(_){}
     scanner=null;
     $('inboundCamera').classList.add('hidden');
+    routeClose('camera');
     alert('Kamera scanner gagal dibuka. Periksa izin kamera.');
     status('saveStatus','Kamera scanner gagal dibuka: '+e.message,'bad');
   }
@@ -878,6 +878,7 @@ window.onNativeSN = function(value){
   return {accepted,total:awbs.length};
 };
 async function stopScanner(){
+  routeClose('camera');
   if(scannerStarting){try{await scannerStarting}catch(_){} }
   $('inboundCamera').classList.add('hidden');
   if(scanner){
@@ -917,9 +918,10 @@ async function openSnCamera(){
     );
   }
 
-  await stopScanner();
   closeDriverCamera();
   closeSnCamera();
+  routeWrite(stepPath()+'/sn-camera');
+  await stopScanner();
 
   try{
     snPhotoStream=await navigator.mediaDevices.getUserMedia({
@@ -929,6 +931,7 @@ async function openSnCamera(){
       audio:false
     });
 
+    if(!routeCurrent.endsWith('/sn-camera')){snPhotoStream.getTracks().forEach(t=>t.stop());snPhotoStream=null;return;}
     const video=$('snVideo');
     video.srcObject=snPhotoStream;
     await video.play();
@@ -941,6 +944,7 @@ async function openSnCamera(){
       : 'Kamera SN aktif. Foto '+(snItems.length+1)+' dari maksimal '+getSnMax()+'.';
 
   }catch(e){
+    routeClose('sn-camera');
     console.error(e);
     status(
       'saveStatus',
@@ -1040,6 +1044,7 @@ async function captureSnPhoto(){
 
 
 function closeSnCamera(){
+  routeClose('sn-camera');
   if(snPhotoStream){
     snPhotoStream
       .getTracks()
@@ -1092,13 +1097,15 @@ async function compressFile(file,max=1280,q=.72){const data=await fileToDataURL(
 function fileToDataURL(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})} function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
 async function openDriverCamera(){
   hideStatus('saveStatus');
-  await stopScanner();
   closeDriverCamera();
+  routeWrite(stepPath()+'/driver-camera');
+  await stopScanner();
   try{
     driverPhotoStream=await navigator.mediaDevices.getUserMedia({
       video:{facingMode:{ideal:'environment'}},
       audio:false
     });
+    if(!routeCurrent.endsWith('/driver-camera')){driverPhotoStream.getTracks().forEach(t=>t.stop());driverPhotoStream=null;return;}
     const video=$('driverVideo');
     video.srcObject=driverPhotoStream;
     await video.play();
@@ -1106,6 +1113,7 @@ async function openDriverCamera(){
     $('btnOpenDriverCamera').classList.add('hidden');
     $('btnRetakeDriver').classList.add('hidden');
   }catch(e){
+    routeClose('driver-camera');
     status('saveStatus','Kamera Driver tidak dapat dibuka. Izinkan akses kamera.','bad');
   }
 }
@@ -1139,6 +1147,7 @@ async function captureDriverPhoto(){
 }
 
 function closeDriverCamera(){
+  routeClose('driver-camera');
   if(driverPhotoStream){
     driverPhotoStream.getTracks().forEach(t=>t.stop());
     driverPhotoStream=null;
@@ -1186,7 +1195,7 @@ function logDoubleScan(awb){
   if(navigator.vibrate)navigator.vibrate([120,80,120]);
 }
 
-async function saveData(){await stopScanner();closeDriverCamera();closeSnCamera();const v=validate();if(v)return status('saveStatus',v,'bad');const requestId=(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));const payload={requestId,module:moduleName,username:session.username,origin:session.origin,awbs,driverName:$('driverName').value.trim().toUpperCase(),driverPhone:$('driverPhone').value.trim(),plateNo:$('plateNo').value.trim().toUpperCase(),vendor:$('vendor').value,keterangan:$('keterangan').value,reason:$('reason').value.trim(),driverPhoto,sns:moduleName==='inbound'?awbs:snItems.map(()=>''),snPhotos:snItems.map(x=>x.photo)};$('saveBtn').disabled=true;$('scanNext').disabled=true;status('saveStatus',moduleName==='inbound'?'Menyimpan SN...':'Mengupload foto dan menyimpan data...','wait');try{if(API_URL.includes('PASTE_'))throw new Error('Isi API_URL pada index.html dengan URL Apps Script /exec'); const fd=new URLSearchParams();fd.set('payload',JSON.stringify(payload)); await fetch(API_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:fd.toString()}); const ok=await waitStatus(requestId);if(!ok.ok)throw new Error(ok.message||'Gagal menyimpan');status('saveStatus',ok.message||'Data tersimpan','ok');setTimeout(()=>goHome(),1200)}catch(e){status('saveStatus',e.message,'bad')}finally{$('saveBtn').disabled=false;$('scanNext').disabled=false}}
+async function saveData(){if(routeCurrent.endsWith('/camera')){await stopScanner();return;}await stopScanner();closeDriverCamera();closeSnCamera();const v=validate();if(v)return status('saveStatus',v,'bad');const requestId=(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));const payload={requestId,module:moduleName,username:session.username,origin:session.origin,awbs,driverName:$('driverName').value.trim().toUpperCase(),driverPhone:$('driverPhone').value.trim(),plateNo:$('plateNo').value.trim().toUpperCase(),vendor:$('vendor').value,keterangan:$('keterangan').value,reason:$('reason').value.trim(),driverPhoto,sns:moduleName==='inbound'?awbs:snItems.map(()=>''),snPhotos:snItems.map(x=>x.photo)};$('saveBtn').disabled=true;$('scanNext').disabled=true;status('saveStatus',moduleName==='inbound'?'Menyimpan SN...':'Mengupload foto dan menyimpan data...','wait');try{if(API_URL.includes('PASTE_'))throw new Error('Isi API_URL pada index.html dengan URL Apps Script /exec'); const fd=new URLSearchParams();fd.set('payload',JSON.stringify(payload)); await fetch(API_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:fd.toString()}); const ok=await waitStatus(requestId);if(!ok.ok)throw new Error(ok.message||'Gagal menyimpan');status('saveStatus',ok.message||'Data tersimpan','ok');setTimeout(()=>{resetForm();if(routeDepth>0)history.go(-routeDepth);else goHome();},1200)}catch(e){status('saveStatus',e.message,'bad')}finally{$('saveBtn').disabled=false;$('scanNext').disabled=false}}
 async function waitStatus(id){
   for(let i=0;i<30;i++){
     await new Promise(r=>setTimeout(r,1000));
