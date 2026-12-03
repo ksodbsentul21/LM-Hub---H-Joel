@@ -1,0 +1,1269 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#f57c00" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Last Mile HJ" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<title>Last Mile - H Joel Logistics</title>
+<meta name="app-version" content="hjoel-android-v14-back2">
+
+<style>
+
+:root{
+  --orange:#ff6500;
+  --orange-soft:#fff4eb;
+  --dark:#202326;
+  --green:#07943f;
+  --bg:#f5f5f5;
+  --muted:#6d7278;
+  --line:#e5e5e5;
+  --danger:#e62828;
+  --white:#fff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--dark)}
+body{min-height:100vh}
+.app{max-width:520px;min-height:100vh;margin:auto;background:#fff;padding-bottom:26px}
+.brand{padding:22px 22px 12px;text-align:center;background:#fff}
+.brand img{width:100%;max-width:310px;height:auto;display:block;margin:auto}
+.sub{font-size:13px;letter-spacing:.34em;font-weight:700;margin-top:7px;color:#222}
+.card{margin:14px 18px 0;padding:18px;background:#fff;border:1px solid #eee;border-radius:16px;box-shadow:0 3px 13px rgba(0,0,0,.05)}
+.hidden{display:none!important}
+h1{margin:0 0 8px;font-size:20px;text-align:center}
+.muted{font-size:12px;color:var(--muted);line-height:1.45}
+label{display:block;margin:14px 0 6px;font-size:13px;font-weight:700}
+input,select,textarea{
+  width:100%;min-height:48px;padding:12px 13px;border:1px solid #ddd;border-radius:9px;
+  background:#fff;font-size:15px;outline:none
+}
+textarea{min-height:76px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,101,0,.12)}
+.btn{width:100%;min-height:49px;border:0;border-radius:8px;padding:11px 13px;font-size:15px;font-weight:800;cursor:pointer}
+.btn:active,.module:active{transform:scale(.99)}
+.primary{background:var(--orange);color:#fff}
+.dark{background:var(--dark);color:#fff}
+.soft{background:var(--orange);color:#fff}
+.danger{background:#fff0f0;color:var(--danger)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.session{font-size:12px;line-height:1.6}
+.logout{border:1px solid #ff3a3a;background:#fff;color:#e52424;border-radius:7px;padding:7px 11px;font-weight:700}
+.grid{display:grid;gap:12px;margin-top:15px}
+.module{width:100%;border:0;border-radius:7px;min-height:59px;color:#fff;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:12px}
+.module span{font-size:24px}
+.module:nth-child(5){background:#00838f}
+.module:nth-child(1){background:#1565c0}
+.module:nth-child(2){background:var(--orange)}
+.module:nth-child(3){background:var(--dark)}
+.module:nth-child(4){background:var(--green)}
+.moduleTitle{text-align:center;color:var(--orange);font-size:17px;font-weight:900;margin-bottom:12px}
+.formHeader{margin:0 0 5px;padding:14px 18px;border-bottom:1px solid #eee;display:grid;grid-template-columns:48px 1fr 48px;align-items:center}
+.formHeader h1{font-size:18px;color:var(--orange);margin:0;text-align:center}
+.backArrow{border:0;background:transparent;font-size:28px;text-align:left;padding:0;cursor:pointer}
+.count{color:var(--orange);font-size:22px;font-weight:900}
+.awbPanel{border:1px solid #ddd;border-radius:10px;overflow:hidden;margin-top:8px}
+.awbPanelHead{display:flex;justify-content:space-between;align-items:center;padding:11px 12px;background:#fff}
+.awbTitle{font-size:13px;font-weight:700}
+.awbCountBig{font-size:25px;color:var(--orange);font-weight:900;line-height:1}
+.miniBtn{border:0;background:var(--orange);color:#fff;border-radius:7px;padding:8px 10px;font-size:11px;font-weight:800;cursor:pointer}
+.awbListVertical{border-top:1px solid #eee}
+.awbRow{display:grid;grid-template-columns:25px 1fr 30px;align-items:center;gap:6px;padding:10px 11px;border-bottom:1px solid #eee;font-size:13px}
+.awbRow:last-child{border-bottom:0}
+.awbDelete{border:0;background:transparent;color:red;font-size:20px;cursor:pointer}
+.inlineScanner{margin-top:10px}
+#reader{width:100%;overflow:hidden;border-radius:12px;background:#111;margin-top:10px}
+#reader video{width:100%!important;border-radius:10px}
+.cameraBox{display:none;margin-top:10px}
+.cameraBox video{width:100%;max-height:420px;object-fit:cover;background:#111;border-radius:12px}
+.cameraActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.photoBox{border:1px solid #ddd;border-radius:11px;padding:10px;background:#fff}
+.thumbs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.thumb{position:relative;border-radius:9px;overflow:hidden;background:#eee;min-height:110px}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb button{position:absolute;right:5px;top:5px;width:26px;height:26px;border:0;border-radius:50%;background:#0009;color:#fff}
+.snCard{display:grid;grid-template-columns:94px 1fr 26px;gap:9px;align-items:center;padding:9px;border:1px solid #ddd;border-radius:9px;margin-top:9px;background:#fff}
+.snCard img{width:94px;height:74px;object-fit:cover;border-radius:7px;background:#eee}
+.snInputWrap label{margin:0 0 5px}
+.snInputWrap input{min-height:42px;padding:9px 10px}
+.snRemove{border:0;background:transparent;color:red;font-size:21px}
+.snLimit{font-size:11px;color:#4169a9;background:#edf4ff;border-radius:6px;padding:6px 9px;text-align:center;margin-top:9px}
+.status{margin-top:12px;padding:11px;border-radius:9px;font-size:13px;display:none}
+.status.show{display:block}
+.status.ok{background:#e8f7ee;color:#176b3b}
+.status.bad{background:#fff0f0;color:#a51f1f}
+.status.wait{background:#fff5e7;color:#8b5800}
+.loginInfo{margin-top:16px;background:#f5f5f5;border-radius:9px;padding:14px;font-size:13px}
+.sectionCap{font-size:14px;font-weight:900;color:var(--orange);margin:18px 0 8px}
+.footer{text-align:center;color:#a0a0a0;font-size:10px;margin:20px 0}
+
+/* Modal Input AWB */
+.awbModalOverlay{
+  position:fixed;
+  inset:0;
+  background:rgba(15,18,22,.58);
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  z-index:9999;
+}
+.awbModal{
+  width:min(100%,390px);
+  background:#fff;
+  border-radius:18px;
+  padding:20px;
+  box-shadow:0 22px 60px rgba(0,0,0,.28);
+  animation:awbPop .18s ease-out;
+}
+@keyframes awbPop{
+  from{transform:translateY(10px) scale(.98);opacity:0}
+  to{transform:translateY(0) scale(1);opacity:1}
+}
+.awbModalTitle{
+  font-size:18px;
+  font-weight:900;
+  color:var(--orange);
+  text-align:center;
+  margin-bottom:6px;
+}
+.awbModalHint{
+  font-size:12px;
+  color:var(--muted);
+  text-align:center;
+  line-height:1.45;
+  margin-bottom:14px;
+}
+.awbModalInput{
+  width:100%;
+  min-height:52px;
+  border:1px solid #d9dde2;
+  border-radius:11px;
+  padding:13px 14px;
+  font-size:16px;
+  font-weight:700;
+  letter-spacing:.02em;
+  text-transform:uppercase;
+  outline:none;
+}
+.awbModalInput:focus{
+  border-color:var(--orange);
+  box-shadow:0 0 0 4px rgba(255,101,0,.12);
+}
+.awbModalActions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+  margin-top:13px;
+}
+.awbModalBtn{
+  min-height:47px;
+  border:0;
+  border-radius:9px;
+  font-size:14px;
+  font-weight:900;
+  cursor:pointer;
+}
+.awbModalBtn.cancel{
+  background:#f1f2f4;
+  color:#34393e;
+}
+.awbModalBtn.save{
+  background:var(--orange);
+  color:#fff;
+}
+
+
+.wizardProgress{display:flex;gap:7px;margin:0 0 16px}
+.wizardDot{height:6px;flex:1;border-radius:10px;background:#e5e7ea}
+.wizardDot.active{background:var(--orange)}
+.wizardStep{display:none}
+.wizardStep.active{display:block}
+.wizardNav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.wizardNav.single{grid-template-columns:1fr}
+.wizardTitle{font-size:14px;font-weight:900;color:var(--orange);margin:0 0 13px}
+
+@media(max-width:390px){
+  .app{width:100%}
+  .card{margin-left:12px;margin-right:12px}
+  .row{grid-template-columns:1fr}
+  .snCard{grid-template-columns:78px 1fr 24px}
+  .snCard img{width:78px;height:65px}
+}
+
+
+/* V11 corporate interface */
+:root{--bg:#edf1f5;--dark:#172534;--line:#dce3eb;--orange:#e96308;--muted:#607086}
+html,body{font-family:system-ui,-apple-system,Arial,sans-serif} .app{max-width:960px;background:#f6f8fa;padding-bottom:12px} .brand{padding:16px 22px;border-bottom:1px solid var(--line)} .brand img{max-width:240px}.sub{font-size:10px;color:#607086}.card{border-color:var(--line);box-shadow:0 5px 20px #17253409}.btn{border-radius:12px}.formHeader{background:white}.hero{min-height:150px;display:flex;align-items:center;padding:24px;color:white;background:linear-gradient(90deg,#142331 10%,#142331ed 35%,#14233125 100%),url('fleet.jpg') right center/auto 100% no-repeat,#142331}.hero small{font-size:10px;letter-spacing:1.5px;color:#ffad72;font-weight:700}.hero h2{font-size:28px;letter-spacing:2px;margin:8px 0}.hero p{font-size:12px;margin:0;color:#e4eaf0}.dashboardSession{display:grid;grid-template-columns:1fr 1fr;margin:16px;padding:15px;background:white;border:1px solid var(--line);border-radius:14px;gap:12px}.dashboardSession div+div{border-left:1px solid var(--line);padding-left:15px}.dashboardSession small,.dashboardSession b{display:block;overflow-wrap:anywhere}.dashboardSession small{color:var(--muted)}.dashboardSession b{font-size:15px}.dashboardBody{padding:0 16px 18px}.dashboardBody h2{font-size:20px;margin:0}.dashboardBody p{margin:4px 0 0}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.module:nth-child(n){background:white;color:var(--dark);border:1px solid var(--line);border-bottom:4px solid var(--accent);border-radius:14px;min-height:150px;padding:14px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;text-align:left;position:relative;box-shadow:0 4px 12px #17253408;cursor:pointer}.module:nth-child(1){--accent:#e96308}.module:nth-child(2){--accent:#2376cf}.module:nth-child(3){--accent:#263b50}.module:nth-child(4){--accent:#16824d}.module:nth-child(5){--accent:#00838f}.module .tileIcon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--accent);color:white}.tileIcon svg{width:25px;height:25px}.module strong{font-size:13px;line-height:1.2}.module small{font-size:11px;font-weight:400;color:var(--muted);line-height:1.4;padding-right:10px}.module i{position:absolute;right:12px;top:17px;color:var(--accent);font-style:normal;font-size:20px}.dashboardFooter{display:flex;justify-content:space-between;align-items:center;background:#172534;color:white;padding:15px 20px;font-size:11px;font-weight:700}.dashboardFooter small{color:#b9c7d5;font-weight:400}.dashboardFooter .logout{background:#263b50;color:white;border:1px solid #526475;padding:10px 15px}.footer{color:#607086} @media(min-width:700px){.hero{min-height:210px}.hero h2{font-size:38px}.dashboardBody,.dashboardSession{margin-left:24px;margin-right:24px}.module:nth-child(n){min-height:170px;padding:20px}.module strong{font-size:17px}.module small{font-size:13px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}} @media(max-width:340px){.grid{grid-template-columns:1fr}.module:nth-child(n){min-height:115px}} 
+
+#inboundCamera{position:fixed;inset:0;z-index:10001;background:#111;color:white;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+#inboundCounter{padding:16px;background:#fff;color:#172534;white-space:pre-line;overflow-wrap:anywhere;font-weight:700;min-height:68px}
+#inboundReader{flex:1;min-height:0;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#111}
+#inboundReader video{max-width:100%;max-height:100%;object-fit:contain}
+#inboundCamera .scanHint{text-align:center;padding:12px;font-size:13px}
+#inboundCamera button{border-radius:0;flex-shrink:0;margin-bottom:env(safe-area-inset-bottom,0px)}
+</style>
+<style>#saveOverlay{position:fixed;inset:0;z-index:99999;background:rgba(12,23,40,.72);display:grid;place-items:center;padding:24px}#saveOverlay[hidden]{display:none}#saveOverlay .progressCard{width:min(100%,360px);background:white;color:#172b43;border-radius:18px;padding:24px;box-shadow:0 12px 40px #0003;text-align:center}#savePercent{font-size:42px;font-weight:800;margin:12px 0}#saveTrack{height:12px;background:#e5eaf0;border-radius:12px;overflow:hidden}#saveFill{height:100%;width:0;background:#1674d1;transition:width .25s}#saveStage{font-size:14px;margin:14px 0 0;min-height:36px}</style></head>
+
+<body>
+<div class="app">
+  <header class="brand">
+    <img src="logo.png" alt="H JOEL LOGISTICS">
+    <div class="sub">LAST MILE</div>
+  </header>
+
+  <section id="loginView" class="card">
+    <div class="moduleTitle">LOGIN</div>
+    <label>Username</label>
+    <input id="usernameInput" autocomplete="username" placeholder="Masukkan Username">
+    <button class="btn primary" style="margin-top:14px" onclick="login()">LOGIN</button>
+    <div class="loginInfo">Masuk menggunakan Username</div>
+    <div id="loginStatus" class="status"></div>
+  </section>
+
+  <section id="homeView" class="hidden">
+<div class="hero"><div><small>OPERATIONS DASHBOARD</small><h2>LAST MILE</h2><p>Cepat · Akurat · Terintegrasi</p></div></div>
+<div class="session dashboardSession"><div><small>Username</small><b id="sessUser"></b></div><div><small>Origin HUB</small><b id="sessOrigin"></b></div></div>
+<div class="dashboardBody"><h2>Pilih Modul</h2><p class="muted">Kelola aktivitas operasional logistik.</p><div class="grid"><button type="button" class="module" onclick="openModule('inbound')"><span class="tileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10"/></svg></span><strong>INBOUND</strong><small>Penerimaan barang dan scan SN</small><i aria-hidden="true">→</i></button><button type="button" class="module" onclick="openModule('serial')"><span class="tileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v16M7 4v16M11 4v16M14 4v16M18 4v16M21 4v16"/></svg></span><strong>SERIAL NUMBER</strong><small>Dokumentasi foto nomor seri</small><i aria-hidden="true">→</i></button><button type="button" class="module" onclick="openModule('outbound')"><span class="tileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h13v12H2zM15 9h4l3 4v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></span><strong>OUTBOUND</strong><small>Pengeluaran dan pengiriman barang</small><i aria-hidden="true">→</i></button><button type="button" class="module" onclick="openModule('bast')"><span class="tileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg></span><strong>BAST BACK</strong><small>Pencatatan dokumen serah terima</small><i aria-hidden="true">→</i></button><button type="button" class="module" onclick="openModule('return')"><span class="tileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5L3 11l6 6M3 11h12a6 6 0 010 12"/></svg></span><strong>RETURN</strong><small>Proses pengembalian barang</small><i aria-hidden="true">→</i></button></div></div>
+<div class="dashboardFooter"><span>H JOEL LOGISTICS<br><small>Last Mile · V14 Android</small></span><button class="logout" onclick="logout()">Keluar ↗</button></div>
+</section>
+
+  <section id="formView" class="hidden">
+    <div class="formHeader">
+      <button class="backArrow" onclick="handleAppBack()">←</button>
+      <h1 id="formTitle">OUTBOUND</h1>
+      <div></div>
+    </div>
+
+    <div class="card" style="margin-top:8px">
+      <div class="muted" id="formHint"></div>
+      <div class="wizardProgress">
+        <div class="wizardDot active" data-dot="1"></div>
+        <div class="wizardDot" data-dot="2"></div>
+        <div class="wizardDot" data-dot="3"></div>
+      </div>
+
+      <div id="stepManual" class="wizardStep active" style="display:block">
+        <div class="wizardTitle">1 · INPUT DATA MANUAL</div>
+
+      <label>Nama Driver</label>
+      <input id="driverName" placeholder="Nama Driver" autocapitalize="characters" oninput="this.value=this.value.toUpperCase()">
+
+      <label>Nomor HP</label>
+      <input id="driverPhone" type="tel" inputmode="tel" placeholder="Contoh: 081234567890">
+
+      <label>Plat No</label>
+      <input id="plateNo" placeholder="Contoh: F 1234 ABC" autocapitalize="characters" oninput="this.value=this.value.toUpperCase()">
+
+      <label>Vendor</label>
+      <select id="vendor"><option value="">Pilih Vendor</option></select>
+      <div id="returnExtra" class="hidden">
+        <label>Keterangan</label>
+        <select id="keterangan"><option value="">Pilih Keterangan</option></select>
+        <label>Reason</label>
+        <textarea id="reason" placeholder="Tuliskan Reason"></textarea>
+      </div>
+        <div class="wizardNav single">
+          <button class="btn primary" type="button" onclick="nextFromManual()">SELANJUTNYA →</button>
+        </div>
+      </div>
+
+      <div id="stepAwb" class="wizardStep" style="display:none">
+        <div class="wizardTitle" id="scanTitle">2 · SCAN AWB</div>
+      <label id="scanLabel">AWB</label>
+      <div class="awbPanel">
+        <div class="awbPanelHead">
+          <div>
+            <div class="awbTitle" id="scanCountTitle">Jumlah AWB</div>
+            <div class="awbCountBig" id="awbCount">0</div>
+          </div>
+          <button class="miniBtn" id="awbToggleBtn" type="button" onclick="toggleAWBList()">LIHAT / MINIMIZE⌃</button>
+        </div>
+        <div id="awbList" class="awbListVertical"></div>
+      </div>
+
+      <div id="reader" class="inlineScanner"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn dark" id="btnStartScanner" onclick="scanAWB()">▥ SCAN AWB</button>
+        <button class="btn danger hidden" id="btnStopScanner" onclick="stopScanner()">⛔ STOP SCANNER</button>
+        <button class="btn soft" id="manualScanBtn" onclick="manualAWB()">Input AWB</button>
+      </div>
+
+
+        <div class="wizardNav">
+          <button class="btn dark" type="button" onclick="handleAppBack()">← KEMBALI</button>
+          <button class="btn primary" id="scanNext" type="button" onclick="moduleName==='inbound'?saveData():showWizardStep(3)">SELANJUTNYA →</button>
+        </div>
+      </div>
+
+      <div id="stepPhoto" class="wizardStep" style="display:none">
+        <div class="wizardTitle" id="photoStepTitle">3 · FOTO DRIVER & FOTO SN</div>
+
+
+
+      <div id="driverPhotoSection">
+        <div class="sectionCap">FOTO DRIVER (1 FOTO)</div>
+        <div class="photoBox">
+          <button class="btn primary" id="btnOpenDriverCamera" type="button" onclick="openDriverCamera()">📷 BUKA KAMERA DRIVER</button>
+          <div id="driverCameraBox" class="cameraBox">
+            <video id="driverVideo" autoplay playsinline muted></video>
+            <div class="cameraActions">
+              <button class="btn primary" type="button" onclick="captureDriverPhoto()">📸 AMBIL FOTO</button>
+              <button class="btn danger" type="button" onclick="closeDriverCamera()">TUTUP</button>
+            </div>
+          </div>
+          <div id="driverPreview" class="thumbs"></div>
+          <button class="btn dark hidden" id="btnRetakeDriver" style="margin-top:8px" type="button" onclick="openDriverCamera()">FOTO ULANG</button>
+        </div>
+      </div>
+
+      <div id="snSection" class="hidden">
+        <div class="sectionCap">FOTO SN (SESUAI JUMLAH AWB)</div>
+        <div class="photoBox">
+          <button class="btn primary" id="btnOpenSnCamera" type="button" onclick="openSnCamera()">📷 BUKA KAMERA SN</button>
+
+          <div id="snCameraBox" class="cameraBox">
+            <video id="snVideo" autoplay playsinline muted></video>
+            <div class="cameraActions">
+              <button class="btn primary" type="button" onclick="captureSnPhoto()">📸 AMBIL FOTO SN</button>
+              <button class="btn danger" type="button" onclick="closeSnCamera()">TUTUP</button>
+            </div>
+          </div>
+
+          <div class="progress" id="ocrProgress"></div>
+          <div id="snList"></div>
+          <div id="snPreview" class="hidden"></div>
+          <div class="snLimit" id="snLimitInfo">Maksimal Foto SN = Jumlah AWB (0)</div>
+          
+        </div>
+      </div>
+
+      <button class="btn primary" style="margin-top:18px" id="saveBtn" onclick="saveData()">▣ SIMPAN DATA</button>
+      <div id="saveStatus" class="status"></div>
+        <button class="btn dark" style="margin-top:10px" type="button" onclick="handleAppBack()"><span id="photoBackLabel">← KEMBALI KE AWB</span></button>
+      </div>
+    </div>
+  </section>
+
+
+  <div id="awbModalOverlay" class="awbModalOverlay hidden" onclick="awbModalBackdrop(event)">
+    <div class="awbModal" role="dialog" aria-modal="true" aria-labelledby="awbModalTitle">
+      <div id="awbModalTitle" class="awbModalTitle">Input AWB</div>
+      <div class="awbModalHint" id="scanModalHint">Masukkan nomor AWB lalu tekan Simpan.</div>
+      <input id="manualAwbInput" class="awbModalInput" type="text" placeholder="Nomor AWB" autocomplete="off">
+      <div class="awbModalActions">
+        <button type="button" class="awbModalBtn cancel" onclick="closeAwbModal()">Batal</button>
+        <button type="button" class="awbModalBtn save" onclick="submitManualAWB()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">H JOEL LOGISTICS · LAST MILE</div>
+</div>
+<div id="inboundCamera" class="hidden" role="dialog" aria-modal="true" aria-label="Scan SN">
+<div id="inboundCounter">Siap scan SN</div><div id="inboundReader"></div><div class="scanHint">Arahkan kamera ke seluruh barcode SN</div><button class="btn primary" onclick="stopScanner()">KEMBALI KE INBOUND</button></div>
+<script>
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
+}
+
+// PENTING: API_URL harus memakai deployment /exec yang berisi Code.gs terbaru, bukan deployment lama.
+const API_URL = 'https://script.google.com/macros/s/AKfycbwx52muo2JAdLMH4T4-1v08MjoqgO5xkka2URHoHkUblCEd94LkeXDrOo1UeVO0SDnFfg/exec';
+let cfg={vendor:[],keterangan:[],users:[]}, session=null, moduleName='', awbs=[], snItems=[], driverPhoto='';
+let inboundRecent=new Map();
+let scanner=null, scanLock=false, driverPhotoStream=null, snPhotoStream=null;
+
+let wizardStep=1;
+
+// V13: each user-initiated screen has its own URL and history entry.
+let routeBusy=false, routeMuted=false, routeCurrent='', routeDepth=0;
+const routeSession=Date.now().toString(36);
+function isVisible(id){const el=document.getElementById(id);return !!el&&!el.classList.contains('hidden');}
+function routeWrite(path,replace=false){
+  if(routeMuted || path===routeCurrent)return;
+  if(!replace)routeDepth++;
+  history[replace?'replaceState':'pushState']({hjRoute:routeSession,path,depth:routeDepth},'', '#'+path);
+  routeCurrent=path;
+}
+function routeBase(){routeDepth=0;routeCurrent='';routeWrite(session?'home':'login',true);}
+function stepPath(step=wizardStep){return moduleName+'/'+({1:'input',2:'scan',3:'photo'}[step]);}
+function routeClose(suffix){if(!routeMuted && routeCurrent.endsWith('/'+suffix)){history.back();}}
+function handleAppBack(){if(!routeBusy && routeDepth>0)history.back();}
+function hasDraft(){return awbs.length||snItems.length||driverPhoto||$('driverName').value.trim()||$('driverPhone').value.trim()||$('plateNo').value.trim()||$('vendor').value;}
+let pendingBackEvent=null;
+async function applyAndroidRoute(e){
+  if(routeBusy){pendingBackEvent=e;return;}
+  const old=routeCurrent, oldDepth=routeDepth;
+  const st=e.state;
+  const fragment=location.hash.slice(1);
+  const known=fragment==='home'||fragment==='login'||fragment.startsWith(moduleName+'/');
+  const target=st?.hjRoute===routeSession?st.path:(known?fragment:(session?'home':'login'));
+  const depth=st?.hjRoute===routeSession?st.depth:Math.max(0,oldDepth-1);
+  if($('saveBtn').disabled||$('scanNext').disabled || (target==='home' && isVisible('formView') && hasDraft() && !confirm('Kembali ke dashboard? Data yang belum disimpan akan hilang.'))){
+    history.go(oldDepth-depth || 1);return;
+  }
+  routeBusy=true;routeMuted=true;
+  try{
+    routeCurrent=target;routeDepth=depth;
+    if(isVisible('awbModalOverlay'))closeAwbModal();
+    if(!target.endsWith('/camera'))await stopScanner();
+    if(!target.endsWith('/sn-camera'))closeSnCamera();
+    if(!target.endsWith('/driver-camera'))closeDriverCamera();
+    if(target==='home'||target==='login'||!target.startsWith(moduleName+'/')){
+      if(session)await goHome();else logout();
+      routeCurrent=session?'home':'login';
+      if(target!==routeCurrent){history.replaceState({hjRoute:routeSession,path:routeCurrent,depth:0},'', '#'+routeCurrent);routeDepth=0;}
+    }else{
+      const step=target.split('/')[1];
+      showWizardStep(step==='input'?1:step==='scan'?2:3);
+      // Forward history does not reopen a camera without a fresh user gesture.
+      if(target.split('/').length>2){routeCurrent=stepPath();history.replaceState({hjRoute:routeSession,path:routeCurrent,depth:routeDepth},'', '#'+routeCurrent);}
+    }
+  }finally{routeMuted=false;routeBusy=false;if(pendingBackEvent){const next=pendingBackEvent;pendingBackEvent=null;applyAndroidRoute(next).catch(console.error);}}
+}
+window.addEventListener('popstate',e=>applyAndroidRoute(e).catch(console.error));
+window.addEventListener('hashchange',()=>{if(location.hash.slice(1)!==routeCurrent&&!routeBusy)applyAndroidRoute({state:history.state}).catch(console.error);});
+routeBase();
+
+function showWizardStep(step){
+  if(!routeMuted && routeCurrent.split('/').length>2){handleAppBack();return;}
+  const manual=document.getElementById('stepManual');
+  const awbStep=document.getElementById('stepAwb');
+  const photo=document.getElementById('stepPhoto');
+
+  if(!manual || !awbStep || !photo){
+    alert('Halaman modul belum siap. Silakan refresh aplikasi.');
+    return;
+  }
+
+  // Validasi hanya ketika maju.
+  if(!routeMuted && step>1 && wizardStep===1){
+    const driver=document.getElementById('driverName');
+    const phone=document.getElementById('driverPhone');
+    const plate=document.getElementById('plateNo');
+    const vendor=document.getElementById('vendor');
+
+    if(!driver || !driver.value.trim()){
+      status('saveStatus','Nama Driver wajib diisi.','bad');
+      return;
+    }
+    if(!phone || !phone.value.trim()){
+      status('saveStatus','Nomor HP wajib diisi.','bad');
+      return;
+    }
+    if(!plate || !plate.value.trim()){
+      status('saveStatus','Plat No wajib diisi.','bad');
+      return;
+    }
+    if(!vendor || !vendor.value){
+      status('saveStatus','Vendor wajib dipilih.','bad');
+      return;
+    }
+  }
+
+  if(!routeMuted && step===3 && wizardStep===2 && moduleName!=='serial' && awbs.length===0){
+    status('saveStatus','Scan / Input minimal 1 AWB terlebih dahulu.','bad');
+    return;
+  }
+
+  if(!routeMuted && step<wizardStep){history.back();return;}
+  if(!routeMuted)routeWrite(stepPath(step));
+  wizardStep=step;
+
+  manual.style.display=step===1?'block':'none';
+  awbStep.style.display=step===2?'block':'none';
+  photo.style.display=step===3?'block':'none';
+
+  manual.classList.toggle('active',step===1);
+  awbStep.classList.toggle('active',step===2);
+  photo.classList.toggle('active',step===3);
+
+  document.querySelectorAll('[data-dot]').forEach((dot,i)=>{
+    dot.classList.toggle('active',(i+1)<=step);
+  });
+
+  hideStatus('saveStatus');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function nextFromManual(){
+  showWizardStep(moduleName==='serial'?3:2);
+}
+
+const $=id=>document.getElementById(id);
+
+function status(id,msg,type=''){
+  const el=$(id);
+  if(!el)return;
+  el.textContent=msg||'';
+  el.className='status '+(type||'');
+  el.style.display=msg?'block':'none';
+}
+function hideStatus(id){
+  const el=$(id);
+  if(!el)return;
+  el.textContent='';
+  el.className='status';
+  el.style.display='none';
+}
+
+
+
+window.addEventListener('error',function(e){
+  console.error('H JOEL JS ERROR:',e.error||e.message);
+  const el=document.getElementById('loginStatus') || document.getElementById('saveStatus');
+  if(el && !document.getElementById('loginView').classList.contains('hidden')){
+    status('loginStatus','Terjadi error aplikasi. Refresh halaman lalu coba lagi.','bad');
+  }
+});
+
+function jsonp(params,timeout=12000){return new Promise((resolve,reject)=>{if(API_URL.includes('PASTE_')) return reject(new Error('API_URL belum diisi di index.html')); const cb='cb_'+Date.now()+'_'+Math.random().toString(36).slice(2); const s=document.createElement('script'); const t=setTimeout(()=>{cleanup();reject(new Error('Timeout ke server'))},timeout); function cleanup(){clearTimeout(t);delete window[cb];s.remove()} window[cb]=d=>{cleanup();resolve(d)}; s.onerror=()=>{cleanup();reject(new Error('Gagal terhubung ke Apps Script'))}; const q=new URLSearchParams({...params,callback:cb,_:Date.now()}); s.src=API_URL+'?'+q; document.head.appendChild(s);})}
+async function loadConfig(){try{const d=await jsonp({action:'config'});if(!d.ok)throw new Error(d.message);cfg=d;fillSelect('vendor',d.vendor);fillSelect('keterangan',d.keterangan)}catch(e){status('loginStatus',e.message,'bad')}}
+function fillSelect(id,arr){const el=$(id),first=el.options[0]?.outerHTML||'<option value="">Pilih</option>';el.innerHTML=first;arr.forEach(v=>{const o=document.createElement('option');o.value=o.textContent=v;el.appendChild(o)})}
+async function login(){
+  hideStatus('loginStatus');
+  const u=$('usernameInput').value.trim();
+  if(!u)return status('loginStatus','Username wajib diisi','bad');
+
+  status('loginStatus','Memeriksa username...','wait');
+
+  try{
+    const d=await jsonp({action:'login',username:u});
+
+    // Deteksi backend lama yang hanya merespons "API AKTIF"
+    if(d && d.success===true && /API AKTIF/i.test(String(d.message||''))){
+      throw new Error('Backend Apps Script masih versi lama. Update URL /exec di index.html ke deployment terbaru.');
+    }
+
+    if(!d || !d.ok){
+      throw new Error((d&&d.message)||'Login gagal');
+    }
+
+    session={
+      username:d.username,
+      origin:d.origin
+    };
+
+    localStorage.setItem(
+      'hjoelSession',
+      JSON.stringify(session)
+    );
+
+    showHome();
+    routeBase();
+
+  }catch(e){
+    status('loginStatus',e.message,'bad');
+  }
+}
+function showHome(){if(!routeMuted && routeCurrent!=='home')routeBase();$('loginView').classList.add('hidden');$('formView').classList.add('hidden');$('homeView').classList.remove('hidden');$('sessUser').textContent=session.username;$('sessOrigin').textContent=session.origin}
+function logout(){localStorage.removeItem('hjoelSession');session=null;if(!routeMuted)routeBase();$('homeView').classList.add('hidden');$('formView').classList.add('hidden');$('loginView').classList.remove('hidden');$('usernameInput').value=''}
+async function goHome(){await stopScanner();closeDriverCamera();closeSnCamera();resetForm();showHome()}
+function openModule(m){
+  moduleName=m;
+
+  // Tampilkan form lebih dulu, baru reset dan tentukan tahap.
+  $('homeView').classList.add('hidden');
+  $('formView').classList.remove('hidden');
+
+  $('formTitle').textContent=
+    m==='inbound'?'INBOUND':m==='serial'?'SERIAL NUMBER':
+    m==='outbound'?'OUTBOUND':
+    m==='bast'?'BAST BACK':'RETURN';
+
+  $('formHint').textContent=
+    m==='inbound'?'Lengkapi data driver, lalu scan SN tanpa foto.':m==='serial'?'Lengkapi data lalu ambil Foto SN.':
+    m==='outbound'?'Lengkapi data, scan AWB, lalu foto Driver.':
+    m==='bast'?'Lengkapi data, scan AWB, lalu foto.':
+    'Lengkapi data Return, scan 1 AWB, lalu foto.';
+
+  $('snSection').classList.toggle('hidden',!(m==='serial'||m==='return'));
+  $('returnExtra').classList.toggle('hidden',m!=='return');
+  $('driverPhotoSection').classList.toggle('hidden',m==='return'||m==='serial');
+  $('photoStepTitle').textContent=
+    m==='serial'?'2 · FOTO SN':
+    m==='outbound'?'3 · FOTO DRIVER':
+    m==='bast'?'3 · FOTO DRIVER':
+    '3 · FOTO SN';
+  $('photoBackLabel').textContent=m==='serial'?'← KEMBALI':'← KEMBALI KE AWB';
+
+  const label=m==='inbound'?'SN':'AWB';
+  $('scanTitle').textContent='2 · SCAN '+label;
+  $('scanLabel').textContent=label;
+  $('scanCountTitle').textContent='Jumlah '+label;
+  $('btnStartScanner').textContent='▥ SCAN '+label;
+  $('manualScanBtn').textContent='Input '+label;
+  $('awbModalTitle').textContent='Input '+label;
+  $('scanModalHint').textContent='Masukkan nomor '+label+' lalu tekan Simpan.';
+  $('manualAwbInput').placeholder='Nomor '+label;
+  $('scanNext').textContent=m==='inbound'?'SIMPAN INBOUND':'SELANJUTNYA →';
+  resetForm();
+  wizardStep=1;
+  showWizardStep(1);
+}
+
+function resetForm(){
+  try{closeSnCamera()}catch(_){}
+  try{closeDriverCamera()}catch(_){}
+
+  awbs=[];
+  snItems=[];
+  driverPhoto='';
+  scanLock=false;
+
+  const driver=$('driverName');
+  const phone=$('driverPhone');
+  const plate=$('plateNo');
+  const reason=$('reason');
+  if(driver)driver.value='';
+  if(phone)phone.value='';
+  if(plate)plate.value='';
+  if(reason)reason.value='';
+
+  const vendor=$('vendor');
+  const ket=$('keterangan');
+  if(vendor)vendor.selectedIndex=0;
+  if(ket)ket.selectedIndex=0;
+
+  const preview=$('driverPreview');
+  if(preview)preview.innerHTML='';
+
+  const retake=$('btnRetakeDriver');
+  if(retake)retake.classList.add('hidden');
+
+  const openDriver=$('btnOpenDriverCamera');
+  if(openDriver)openDriver.classList.remove('hidden');
+
+  const snPreview=$('snPreview');
+  if(snPreview)snPreview.innerHTML='';
+
+  const prog=$('ocrProgress');
+  if(prog)prog.textContent='';
+
+  hideStatus('saveStatus');
+
+  try{renderAWB()}catch(e){console.error('renderAWB',e)}
+  try{renderSN()}catch(e){console.error('renderSN',e)}
+
+  const list=$('awbList');
+  if(list)list.classList.remove('hidden');
+
+  const toggle=$('awbToggleBtn');
+  if(toggle)toggle.textContent='MINIMIZE⌃';
+
+  awbListCollapsed=false;
+  try{enforceSnLimit()}catch(e){console.error('enforceSnLimit',e)}
+}
+async function addAWB(v){
+  v=String(v||'').trim();
+  if(moduleName!=='inbound')v=v.toUpperCase();
+  if(moduleName==='inbound' && !/^[A-Za-z0-9-]+$/.test(v)){status('saveStatus','Format SN tidak valid','bad');return false;}
+  if(!v)return false;
+
+  if(awbs.includes(v)){
+    beepDuplicate();
+    if(moduleName!=='inbound')logDoubleScan(v);
+    else status('saveStatus','SN sudah ada dalam daftar.','bad');
+    return false;
+  }
+
+  if(moduleName==='return' && awbs.length){
+    awbs=[v];
+  }else{
+    awbs.push(v);
+  }
+
+  renderAWB();
+  beep();
+  return true;
+}
+
+function manualAWB(){
+  const overlay=$('awbModalOverlay');
+  const input=$('manualAwbInput');
+  if(!overlay||!input)return;
+
+  routeWrite(stepPath()+'/manual');
+  input.value='';
+  overlay.classList.remove('hidden');
+
+  setTimeout(()=>{
+    input.focus();
+  },80);
+}
+
+function closeAwbModal(){
+  const overlay=$('awbModalOverlay');
+  if(overlay)overlay.classList.add('hidden');
+  routeClose('manual');
+}
+
+function awbModalBackdrop(event){
+  if(event.target && event.target.id==='awbModalOverlay'){
+    closeAwbModal();
+  }
+}
+
+async function submitManualAWB(){
+  const input=$('manualAwbInput');
+  if(!input)return;
+
+  const value=String(input.value||'').trim();
+
+  if(!value){
+    input.focus();
+    return;
+  }
+
+  await addAWB(value);
+  closeAwbModal();
+}
+
+document.addEventListener('keydown',function(e){
+  const overlay=$('awbModalOverlay');
+  if(!overlay || overlay.classList.contains('hidden'))return;
+
+  if(e.key==='Escape'){
+    closeAwbModal();
+  }
+
+  if(e.key==='Enter'){
+    e.preventDefault();
+    submitManualAWB();
+  }
+});
+
+let awbListCollapsed=false;
+function toggleAWBList(){
+  awbListCollapsed=!awbListCollapsed;
+  $('awbList').classList.toggle('hidden',awbListCollapsed);
+  $('awbToggleBtn').textContent=awbListCollapsed?'LIHAT⌄':'MINIMIZE⌃';
+}
+function getSnMax(){
+  return awbs.length;
+}
+function enforceSnLimit(){
+  const info=$('snLimitInfo');
+
+  if(moduleName==='serial'){
+    if(info) info.textContent='Foto SN bebas — ambil sebanyak yang diperlukan';
+    return;
+  }
+
+  const maxSn=getSnMax();
+  if(snItems.length>maxSn){
+    snItems=snItems.slice(0,maxSn);
+  }
+  if(info) info.textContent='Maksimal Foto SN = Jumlah AWB ('+maxSn+')';
+}
+
+function renderAWB(){
+  enforceSnLimit();
+  $('awbCount').textContent=awbs.length;
+  const list=$('awbList');
+  if(!awbs.length){
+    list.innerHTML='<div class="muted" style="padding:11px">Belum ada '+(moduleName==='inbound'?'SN':'AWB')+'.</div>';
+    renderSN();
+    return;
+  }
+  list.innerHTML=awbs.map((x,i)=>`
+    <div class="awbRow">
+      <div>${i+1}.</div>
+      <div>${esc(x)}</div>
+      <button class="awbDelete" type="button" onclick="awbs.splice(${i},1);renderAWB();renderSN()">×</button>
+    </div>`).join('');
+  renderSN();
+}
+function renderSN(){
+  const list=$('snList');
+
+  if(!snItems.length){
+    list.innerHTML='<div class="muted" style="padding:10px 2px">Belum ada Foto SN.</div>';
+    return;
+  }
+
+  list.innerHTML=snItems.map((x,i)=>`
+    <div class="snCard">
+      <img src="${x.photo}" alt="Foto SN ${i+1}">
+      <div class="snInputWrap">
+        <label>Foto SN ${i+1}</label>
+        <div class="muted">Siap disimpan</div>
+      </div>
+      <button class="snRemove" type="button" onclick="removeSN(${i})">×</button>
+    </div>`).join('');
+}
+function removeSN(i){snItems.splice(i,1);renderSN()}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=850;g.gain.value=.08;o.start();o.stop(a.currentTime+.08)}catch(e){}}
+let scannerLibrary=null;
+function loadScannerLibrary(){
+ if(window.Html5Qrcode)return Promise.resolve();
+ if(!scannerLibrary)scannerLibrary=new Promise((resolve,reject)=>{const el=document.createElement('script');el.src='https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';el.onload=resolve;el.onerror=()=>{el.remove();scannerLibrary=null;reject(new Error('Library scanner gagal dimuat. Coba lagi.'));};document.head.appendChild(el);});
+ return scannerLibrary;
+}
+let scannerStarting=null;
+async function scanAWB(){
+  hideStatus('saveStatus');
+  if(moduleName==='return' && awbs.length>=1){
+    return status('saveStatus','Return hanya dapat scan 1 AWB. Hapus AWB jika ingin scan ulang.','bad');
+  }
+  if(scanner) return;
+  inboundRecent.clear();
+  if(moduleName==='inbound' && window.HJoelScanner){
+    window.HJoelScanner.scanSN();
+    return;
+  }
+
+  routeWrite(stepPath()+'/camera');
+  try{
+    await loadScannerLibrary();
+    const inbound=moduleName==='inbound';
+    if(inbound){$('inboundCamera').classList.remove('hidden');$('inboundCounter').textContent='Siap scan SN\nTotal: '+awbs.length;}
+    scanner = new Html5Qrcode(inbound?'inboundReader':'reader',moduleName==='inbound'?{formatsToSupport:[Html5QrcodeSupportedFormats.CODE_128,Html5QrcodeSupportedFormats.CODE_39,Html5QrcodeSupportedFormats.CODE_93,Html5QrcodeSupportedFormats.ITF,Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8,Html5QrcodeSupportedFormats.UPC_A,Html5QrcodeSupportedFormats.UPC_E],useBarCodeDetectorIfSupported:false}:{});
+    scannerStarting=scanner.start(
+      {facingMode:'environment'},
+      {
+        fps:15,
+        ...(moduleName==='inbound'?{videoConstraints:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},qrbox:function(width,height){return {width:Math.floor(width*.94),height:Math.min(Math.floor(height*.85),Math.max(50,Math.floor(width*.94*.28))) };}}:{qrbox:function(width,height){return {width:Math.floor(width*.90),height:Math.min(140,Math.floor(height*.8))};}})
+      },
+      async function(decodedText){
+        if(moduleName==='inbound'){
+          const value=String(decodedText||'').trim();
+          if(!/^[A-Za-z0-9-]+$/.test(value))return;
+          const now=Date.now(),last=inboundRecent.get(value);
+          inboundRecent.set(value,now);
+          if(last!==undefined && now-last<1500)return;
+          const result=window.onNativeSN(value);
+          $('inboundCounter').textContent=(result.accepted?'SN berhasil: ':'SN duplikat: ')+value+'\nTotal: '+result.total;
+          if(result.accepted){beep();if(navigator.vibrate)navigator.vibrate(100);}
+          else status('saveStatus','SN sudah ada dalam daftar.','bad');
+          return;
+        }
+        if(scanLock) return;
+        const awb=String(decodedText||'').trim();
+        if(!awb) return;
+        scanLock=true;
+
+        if(moduleName==='return'){
+          if(awbs.length<1){
+            const accepted=await addAWB(awb);
+            if(accepted)await stopScanner();
+          }
+          scanLock=false;
+          return;
+        }
+
+        await addAWB(awb);
+        setTimeout(()=>scanLock=false,900);
+      },
+      function(){}
+    );
+    await scannerStarting;
+    scannerStarting=null;
+    if(!scanner)return;
+    if(moduleName==='inbound'){try{const caps=scanner.getRunningTrackCapabilities();if(caps.focusMode && caps.focusMode.includes('continuous'))await scanner.applyVideoConstraints({advanced:[{focusMode:'continuous'}]});}catch(_){} }
+    $('btnStartScanner').classList.add('hidden');
+    $('btnStopScanner').classList.remove('hidden');
+  }catch(e){
+    scannerStarting=null;
+    try{if(scanner)scanner.clear()}catch(_){}
+    scanner=null;
+    $('inboundCamera').classList.add('hidden');
+    routeClose('camera');
+    alert('Kamera scanner gagal dibuka. Periksa izin kamera.');
+    status('saveStatus','Kamera scanner gagal dibuka: '+e.message,'bad');
+  }
+}
+
+window.onNativeSNError = function(message){status('saveStatus',message,'bad');};
+window.onNativeSN = function(value){
+  if(moduleName!=='inbound')return {accepted:false,total:0};
+  value=String(value||'').trim();
+  const accepted=/^[A-Za-z0-9-]+$/.test(value)&&!awbs.includes(value);
+  if(accepted){awbs.push(value);renderAWB();status('saveStatus','SN berhasil ditambahkan.','ok');}
+  return {accepted,total:awbs.length};
+};
+async function stopScanner(){
+  routeClose('camera');
+  if(scannerStarting){try{await scannerStarting}catch(_){} }
+  $('inboundCamera').classList.add('hidden');
+  if(scanner){
+    try{await scanner.stop();scanner.clear()}catch(e){}
+    scanner=null;
+  }
+  if($('btnStartScanner'))$('btnStartScanner').classList.remove('hidden');
+  if($('btnStopScanner'))$('btnStopScanner').classList.add('hidden');
+}
+
+function beepDuplicate(){
+  try{
+    const a=new (window.AudioContext||window.webkitAudioContext)(),
+          o=a.createOscillator(),g=a.createGain();
+    o.connect(g);g.connect(a.destination);
+    o.frequency.value=350;g.gain.value=.12;o.start();o.stop(a.currentTime+.2);
+  }catch(e){}
+}
+
+
+async function openSnCamera(){
+  hideStatus('saveStatus');
+
+  if(moduleName!=='serial' && awbs.length===0){
+    return status(
+      'saveStatus',
+      'Scan / Input AWB terlebih dahulu sebelum mengambil Foto SN.',
+      'bad'
+    );
+  }
+
+  if(moduleName!=='serial' && snItems.length>=getSnMax()){
+    return status(
+      'saveStatus',
+      'Jumlah Foto SN sudah lengkap ('+getSnMax()+').',
+      'bad'
+    );
+  }
+
+  closeDriverCamera();
+  closeSnCamera();
+  routeWrite(stepPath()+'/sn-camera');
+  await stopScanner();
+
+  try{
+    snPhotoStream=await navigator.mediaDevices.getUserMedia({
+      video:{
+        facingMode:{ideal:'environment'}
+      },
+      audio:false
+    });
+
+    if(!routeCurrent.endsWith('/sn-camera')){snPhotoStream.getTracks().forEach(t=>t.stop());snPhotoStream=null;return;}
+    const video=$('snVideo');
+    video.srcObject=snPhotoStream;
+    await video.play();
+
+    $('snCameraBox').style.display='block';
+    $('btnOpenSnCamera').classList.add('hidden');
+
+    $('ocrProgress').textContent = moduleName==='serial'
+      ? 'Kamera SN aktif. Siap ambil Foto SN ke-'+(snItems.length+1)+'.'
+      : 'Kamera SN aktif. Foto '+(snItems.length+1)+' dari maksimal '+getSnMax()+'.';
+
+  }catch(e){
+    routeClose('sn-camera');
+    console.error(e);
+    status(
+      'saveStatus',
+      'Kamera SN tidak dapat dibuka. Izinkan akses kamera.',
+      'bad'
+    );
+  }
+}
+
+
+async function captureSnPhoto(){
+  if(moduleName!=='serial' && awbs.length===0){
+    return status(
+      'saveStatus',
+      'Scan / Input AWB terlebih dahulu.',
+      'bad'
+    );
+  }
+
+  if(moduleName!=='serial' && snItems.length>=getSnMax()){
+    closeSnCamera();
+    return status(
+      'saveStatus',
+      'Foto SN sudah mencapai batas ('+getSnMax()+').',
+      'bad'
+    );
+  }
+
+  const video=$('snVideo');
+
+  if(!video.videoWidth || !video.videoHeight){
+    return status(
+      'saveStatus',
+      'Kamera SN belum siap.',
+      'bad'
+    );
+  }
+
+  const canvas=document.createElement('canvas');
+
+  let width=video.videoWidth;
+  let height=video.videoHeight;
+
+  const maxSn=1280;
+  if(Math.max(width,height)>maxSn){
+    const r=maxSn/Math.max(width,height);
+    width=Math.round(width*r);
+    height=Math.round(height*r);
+  }
+
+  canvas.width=width;
+  canvas.height=height;
+
+  canvas
+    .getContext('2d')
+    .drawImage(video,0,0,width,height);
+
+  const photo=canvas.toDataURL('image/jpeg',.60);
+
+  snItems.push({
+    photo:photo
+  });
+
+  renderSN();
+  successSnBeep();
+
+  if(navigator.vibrate){
+    navigator.vibrate(100);
+  }
+
+  const taken=snItems.length;
+
+  if(moduleName==='serial'){
+    $('ocrProgress').textContent=
+      'Foto SN ke-'+taken+' siap disimpan. Silakan ambil foto berikutnya jika masih ada.';
+    status(
+      'saveStatus',
+      taken+' Foto SN sudah diambil. Bisa tambah lagi atau langsung Simpan.',
+      'ok'
+    );
+    return;
+  }
+
+  const max=getSnMax();
+  $('ocrProgress').textContent=
+    'Foto SN '+taken+'/'+max+' siap disimpan.';
+
+  if(taken>=max){
+    closeSnCamera();
+    status(
+      'saveStatus',
+      'Jumlah Foto SN sudah lengkap sesuai jumlah AWB ('+max+').',
+      'ok'
+    );
+  }
+}
+
+
+function closeSnCamera(){
+  routeClose('sn-camera');
+  if(snPhotoStream){
+    snPhotoStream
+      .getTracks()
+      .forEach(track=>track.stop());
+
+    snPhotoStream=null;
+  }
+
+  const video=$('snVideo');
+
+  if(video){
+    video.srcObject=null;
+  }
+
+  if($('snCameraBox')){
+    $('snCameraBox').style.display='none';
+  }
+
+  if($('btnOpenSnCamera')){
+    $('btnOpenSnCamera').classList.remove('hidden');
+  }
+}
+
+
+function successSnBeep(){
+  try{
+    const audio=
+      new(
+        window.AudioContext ||
+        window.webkitAudioContext
+      )();
+
+    const oscillator=audio.createOscillator();
+    const gain=audio.createGain();
+
+    oscillator.connect(gain);
+    gain.connect(audio.destination);
+
+    oscillator.frequency.value=1050;
+    gain.gain.value=.10;
+
+    oscillator.start();
+    oscillator.stop(audio.currentTime+.12);
+
+  }catch(e){}
+}
+
+
+async function compressFile(file,max=1280,q=.72){const data=await fileToDataURL(file);const img=await loadImg(data);let w=img.width,h=img.height;if(Math.max(w,h)>max){const r=max/Math.max(w,h);w=Math.round(w*r);h=Math.round(h*r)}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);return c.toDataURL('image/jpeg',q)}
+function fileToDataURL(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})} function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+async function openDriverCamera(){
+  hideStatus('saveStatus');
+  closeDriverCamera();
+  routeWrite(stepPath()+'/driver-camera');
+  await stopScanner();
+  try{
+    driverPhotoStream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:{ideal:'environment'}},
+      audio:false
+    });
+    if(!routeCurrent.endsWith('/driver-camera')){driverPhotoStream.getTracks().forEach(t=>t.stop());driverPhotoStream=null;return;}
+    const video=$('driverVideo');
+    video.srcObject=driverPhotoStream;
+    await video.play();
+    $('driverCameraBox').style.display='block';
+    $('btnOpenDriverCamera').classList.add('hidden');
+    $('btnRetakeDriver').classList.add('hidden');
+  }catch(e){
+    routeClose('driver-camera');
+    status('saveStatus','Kamera Driver tidak dapat dibuka. Izinkan akses kamera.','bad');
+  }
+}
+
+async function captureDriverPhoto(){
+  const video=$('driverVideo');
+  if(!video.videoWidth||!video.videoHeight){
+    return status('saveStatus','Kamera Driver belum siap.','bad');
+  }
+  const c=document.createElement('canvas');
+  let w=video.videoWidth,h=video.videoHeight;
+
+  const maxDriver=800;
+  if(Math.max(w,h)>maxDriver){
+    const r=maxDriver/Math.max(w,h);
+    w=Math.round(w*r);
+    h=Math.round(h*r);
+  }
+
+  c.width=w;
+  c.height=h;
+  c.getContext('2d').drawImage(video,0,0,w,h);
+
+  // Foto Driver dikompres agar upload lebih cepat.
+  driverPhoto=c.toDataURL('image/jpeg',.55);
+  $('driverPreview').innerHTML=`<div class="thumb"><img src="${driverPhoto}"></div>`;
+  closeDriverCamera();
+  $('btnRetakeDriver').classList.remove('hidden');
+  $('btnOpenDriverCamera').classList.add('hidden');
+  status('saveStatus','Foto Driver berhasil diambil.','ok');
+}
+
+function closeDriverCamera(){
+  routeClose('driver-camera');
+  if(driverPhotoStream){
+    driverPhotoStream.getTracks().forEach(t=>t.stop());
+    driverPhotoStream=null;
+  }
+  const video=$('driverVideo');
+  if(video)video.srcObject=null;
+  if($('driverCameraBox'))$('driverCameraBox').style.display='none';
+  if(!driverPhoto && $('btnOpenDriverCamera'))$('btnOpenDriverCamera').classList.remove('hidden');
+}
+
+
+function validate(){if(moduleName!=='serial'&&!awbs.length)return moduleName==='inbound'?'SN belum di-scan':'AWB belum di-scan';if(moduleName==='return'&&awbs.length!==1)return 'Return harus 1 AWB';if(!$('driverName').value.trim())return 'Nama Driver wajib diisi';if(!$('driverPhone').value.trim())return 'Nomor HP wajib diisi';if(!$('plateNo').value.trim())return 'Plat No wajib diisi';if(!$('vendor').value)return 'Vendor wajib dipilih';if((moduleName==='outbound'||moduleName==='bast')&&!driverPhoto)return 'Foto Driver wajib diambil';if(moduleName==='return'&&!$('keterangan').value)return 'Keterangan wajib dipilih';if(moduleName==='return'&&!$('reason').value.trim())return 'Reason wajib diisi';if((moduleName==='serial'||moduleName==='return')&&!snItems.length)return 'Foto SN wajib diambil';
+if(moduleName!=='serial'&&snItems.length>getSnMax())return 'Jumlah Foto SN melebihi batas';
+return ''}
+
+function logDoubleScan(awb){
+  const payload={
+    action:'doubleScan',
+    awb:String(awb||'').trim().toUpperCase(),
+    module:moduleName||'',
+    username:session?session.username:'',
+    origin:session?session.origin:'',
+    driverName:$('driverName')?$('driverName').value.trim().toUpperCase():'',
+    driverPhone:$('driverPhone')?$('driverPhone').value.trim():'',
+    plateNo:$('plateNo')?$('plateNo').value.trim().toUpperCase():'',
+    vendor:$('vendor')?$('vendor').value:''
+  };
+
+  const fd=new URLSearchParams();
+  fd.set('payload',JSON.stringify(payload));
+
+  fetch(API_URL,{
+    method:'POST',
+    mode:'no-cors',
+    headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},
+    body:fd.toString()
+  }).catch(e=>console.warn('Double Scan log gagal:',e));
+
+  status(
+    'saveStatus',
+    'AWB '+awb+' sudah discan pada proses ini dan dicatat ke sheet Double Scan.',
+    'bad'
+  );
+
+  if(navigator.vibrate)navigator.vibrate([120,80,120]);
+}
+
+let savingData=false;
+const overlay=document.createElement('div');overlay.id='saveOverlay';overlay.hidden=true;overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.innerHTML='<div class="progressCard"><strong id="saveModule"></strong><div id="savePercent">0%</div><div id="saveTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="saveFill"></div></div><div id="saveStage" aria-live="polite"></div><small>Jangan tutup aplikasi</small></div>';document.body.appendChild(overlay);
+let savePercent=0;
+function showSaveProgress(n,msg){savePercent=Math.max(savePercent,Math.min(100,n));$('savePercent').textContent=savePercent+'%';$('saveFill').style.width=savePercent+'%';$('saveTrack').setAttribute('aria-valuenow',savePercent);$('saveStage').textContent=msg;}
+
+async function saveData(){
+  if(savingData)return;
+  if(routeCurrent.endsWith('/camera')){await stopScanner();return;}
+  const v=validate();if(v)return status('saveStatus',v,'bad');
+  savingData=true;
+  const button=$('saveBtn'), next=$('scanNext'), oldButton=button.textContent, oldNext=next.textContent;
+  button.disabled=next.disabled=true;
+  const progress=msg=>{button.textContent=next.textContent=msg;status('saveStatus',msg,'wait');};
+  savePercent=0;overlay.hidden=false;$('saveModule').textContent=({inbound:'INBOUND',serial:'SERIAL NUMBER',outbound:'OUTBOUND',bast:'BAST BACK',return:'RETURN'})[moduleName]||'SIMPAN DATA';showSaveProgress(5,'Menyiapkan data...');
+  progress('Menyiapkan data...');
+  let sent=false;
+  try{
+    await stopScanner();closeDriverCamera();closeSnCamera();
+    const requestId=(globalThis.crypto?.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));
+    const payload={requestId,module:moduleName,username:session.username,origin:session.origin,awbs,driverName:$('driverName').value.trim().toUpperCase(),driverPhone:$('driverPhone').value.trim(),plateNo:$('plateNo').value.trim().toUpperCase(),vendor:$('vendor').value,keterangan:$('keterangan').value,reason:$('reason').value.trim(),driverPhoto,sns:moduleName==='inbound'?awbs:snItems.map(()=>''),snPhotos:snItems.map(x=>x.photo)};
+    if(API_URL.includes('PASTE_'))throw new Error('API_URL belum diisi');
+    // Kirim hanya foto yang digunakan modul, tanpa URL encoding tambahan.
+    if(!['outbound','bast'].includes(moduleName))delete payload.driverPhoto;
+    if(!['serial','return'].includes(moduleName))delete payload.snPhotos;
+    showSaveProgress(15,'Mengirim data ke server...');
+    sent=true;
+    const transport={done:false,error:null};
+    fetch(API_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(payload)})
+      .then(()=>{transport.done=true;}).catch(e=>{transport.error=e;});
+    const ok=await waitStatus(requestId,transport);
+    if(!ok.ok){sent=false;throw new Error(ok.message||'Gagal menyimpan');}
+    showSaveProgress(100,'Data berhasil tersimpan');
+    button.textContent=next.textContent='Data tersimpan';
+    status('saveStatus',ok.message||'Data tersimpan','ok');
+    await new Promise(r=>setTimeout(r,650));
+    resetForm();if(routeDepth>0)history.go(-routeDepth);else await goHome();
+  }catch(e){
+    const msg=sent?'Status penyimpanan belum pasti. Periksa data di sheet sebelum mengirim ulang.':e.message;
+    status('saveStatus',msg,'bad');
+    if(moduleName==='inbound')alert(msg);
+  }finally{
+    overlay.hidden=true;savingData=false;button.disabled=next.disabled=false;button.textContent=oldButton;next.textContent=oldNext;
+  }
+}
+async function waitStatus(id,transport){
+  const deadline=Date.now()+360000;
+  while(Date.now()<deadline){
+    try{
+      const d=await jsonp({action:'status',requestId:id},Math.min(7000,Math.max(1,deadline-Date.now())));
+      if(d&&!d.pending)return d;
+      if(d&&d.pending&&Number.isFinite(d.progress))showSaveProgress(d.progress,d.message||'Memproses data...');
+      else if(transport.done&&savePercent<20)showSaveProgress(20,'Menunggu konfirmasi server...');
+    }catch(e){}
+    if(Date.now()<deadline)await new Promise(r=>setTimeout(r,Math.min(2000,deadline-Date.now())));
+  }
+  throw new Error('Server belum memberi konfirmasi');
+}
+
+(async()=>{await loadConfig();try{session=JSON.parse(localStorage.getItem('hjoelSession')||'null')}catch(_){ } if(session){try{const d=await jsonp({action:'login',username:session.username});if(d.ok&&d.origin===session.origin)showHome();else logout()}catch(_){logout()}}})();
+</script></body></html>
